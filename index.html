@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quelle formation pour vous ? — CADP</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:#141E3C;--navy-light:#1E2D52;--navy-dark:#0D1529;
+            --gold:#C9A84C;--gold-light:#E0C97A;--gold-bg:#F8F3E6;
+            --green:#1B6B3A;--green-light:#E8F5E9;
+            --red:#A63D2F;--red-light:#FFF0ED;
+            --orange:#B8651B;--orange-light:#FFF5EB;
+            --blue:#1565C0;--blue-light:#E3F2FD;
+            --purple:#6A1B9A;--purple-light:#F3E5F5;
+            --grey-50:#FAFAF9;--grey-100:#F4F3F1;--grey-200:#E8E6E3;--grey-300:#D4D1CC;
+            --grey-500:#8A8680;--grey-700:#4A4744;--grey-900:#1C1B1A;--white:#FFFFFF;
+            --shadow-md:0 4px 16px rgba(20,30,60,0.08);--shadow-lg:0 12px 40px rgba(20,30,60,0.12);
+            --radius:10px;--radius-lg:16px;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;background:var(--navy-dark);min-height:100vh;padding:20px;color:var(--grey-900);line-height:1.6;}
+        .container{max-width:880px;margin:0 auto;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;}
+        .header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:var(--white);padding:28px 36px;text-align:center;}
+        .header img{height:56px;margin-bottom:12px;}
+        .header h1{font-family:'DM Serif Display',serif;font-size:1.5em;margin-bottom:4px;color:var(--gold);}
+        .header p{font-size:0.9em;opacity:0.8;}
+        .step-indicator{display:flex;justify-content:center;gap:6px;margin-top:14px;font-size:0.72em;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;}
+        .step-indicator span{opacity:0.35;} .step-indicator span.active{opacity:1;color:var(--gold);}
+        .progress-bar{width:100%;height:5px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;margin-top:10px;}
+        .progress-fill{height:100%;background:var(--gold);width:0%;transition:width 0.4s ease;}
+        .content{padding:36px;}
+        .section{display:none;animation:fadeIn 0.35s ease;} .section.active{display:block;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        .section-title{font-family:'DM Serif Display',serif;font-size:1.3em;color:var(--navy);margin-bottom:6px;}
+        .section-description{color:var(--grey-500);margin-bottom:24px;font-size:0.9em;}
+        .question{margin-bottom:22px;}
+        .question-title{font-size:0.95em;color:var(--grey-900);margin-bottom:10px;font-weight:600;}
+        .form-group{margin-bottom:16px;}
+        .form-group label{display:block;color:var(--grey-700);font-weight:600;margin-bottom:5px;font-size:0.85em;}
+        .form-group .required{color:var(--gold);}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid var(--grey-200);border-radius:var(--radius);font-size:0.95em;font-family:inherit;transition:all 0.2s;background:var(--white);}
+        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,30,60,0.08);}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+        @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+        .options{display:flex;flex-direction:column;gap:7px;}
+        .option{background:var(--grey-50);padding:11px 14px;border-radius:var(--radius);cursor:pointer;transition:all 0.2s;border:2px solid var(--grey-200);display:flex;align-items:flex-start;gap:10px;}
+        .option:hover{background:var(--grey-100);border-color:var(--grey-300);}
+        .option input{width:16px;height:16px;cursor:pointer;accent-color:var(--gold);flex-shrink:0;margin-top:3px;pointer-events:none;}
+        .option.selected{background:var(--gold-bg);border-color:var(--gold);}
+        .option label{cursor:pointer;flex:1;user-select:none;font-size:0.88em;}
+        .option-title{font-weight:600;margin-bottom:1px;} .option-desc{font-size:0.78em;color:var(--grey-500);}
+        /* RIASEC Slider */
+        .riasec-q{background:var(--grey-50);border:2px solid var(--grey-200);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;}
+        .riasec-q .q-text{font-size:0.88em;font-weight:600;color:var(--grey-900);margin-bottom:10px;}
+        .riasec-q .q-scale{display:flex;align-items:center;gap:0;justify-content:space-between;}
+        .riasec-q .q-scale label{font-size:0.75em;color:var(--grey-500);text-align:center;cursor:pointer;flex:1;padding:6px 2px;border-radius:6px;transition:all 0.15s;}
+        .riasec-q .q-scale label:hover{background:var(--grey-100);}
+        .riasec-q .q-scale input{display:none;}
+        .riasec-q .q-scale label.checked{background:var(--gold-bg);color:var(--navy);font-weight:700;border:2px solid var(--gold);}
+        .riasec-q .q-scale .scale-ends{display:flex;justify-content:space-between;font-size:0.7em;color:var(--grey-500);margin-top:4px;}
+        .navigation{display:flex;justify-content:space-between;margin-top:30px;padding-top:18px;border-top:1px solid var(--grey-200);gap:10px;}
+        .btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:0.9em;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;}
+        .btn-primary{background:var(--gold);color:var(--navy);} .btn-primary:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+        .btn-secondary{background:var(--grey-200);color:var(--grey-700);} .btn-secondary:hover{background:var(--grey-300);}
+        .btn-success{background:var(--green);color:var(--white);} .btn-success:hover{opacity:0.9;}
+        .btn svg{width:16px;height:16px;}
+        /* Results */
+        .results{display:none;} .results.active{display:block;animation:fadeIn 0.4s ease;}
+        .results-header{text-align:center;margin-bottom:24px;}
+        .results-header h2{font-family:'DM Serif Display',serif;font-size:1.4em;color:var(--navy);margin-bottom:6px;}
+        .radar-section{text-align:center;margin-bottom:28px;padding:24px;background:var(--grey-50);border-radius:var(--radius-lg);}
+        .radar-section h3{font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;}
+        .radar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;}
+        .radar-legend-item{font-size:0.75em;padding:4px 10px;border-radius:12px;font-weight:600;}
+        .profile-desc{background:var(--gold-bg);border-radius:var(--radius);padding:14px 18px;margin-top:14px;font-size:0.85em;color:var(--navy);text-align:left;}
+        .result-card{background:var(--grey-50);padding:18px;border-radius:var(--radius);margin-bottom:12px;border-left:5px solid var(--grey-300);}
+        .result-card.rank-1{border-left-color:var(--green);background:var(--green-light);}
+        .result-card.rank-2{border-left-color:var(--gold);background:var(--gold-bg);}
+        .result-rank{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:4px;color:var(--white);display:inline-block;margin-bottom:8px;}
+        .result-card.rank-1 .result-rank{background:var(--green);} .result-card.rank-2 .result-rank{background:var(--gold);color:var(--navy);} .result-card .result-rank{background:var(--grey-500);}
+        .result-title{font-family:'DM Serif Display',serif;font-size:1.1em;color:var(--navy);margin-bottom:2px;}
+        .result-subtitle{font-size:0.78em;color:var(--grey-500);margin-bottom:8px;}
+        .result-description{color:var(--grey-700);font-size:0.83em;margin-bottom:12px;}
+        .result-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+        .result-tag{font-size:0.72em;padding:3px 8px;border-radius:10px;font-weight:600;background:var(--blue-light);color:var(--blue);}
+        .result-debouches{background:var(--white);padding:12px;border-radius:var(--radius);font-size:0.8em;color:var(--grey-700);}
+        .result-debouches strong{display:block;margin-bottom:4px;color:var(--grey-900);font-size:0.85em;}
+        .cta-box{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);border-radius:var(--radius-lg);padding:28px;text-align:center;margin-top:32px;color:var(--white);}
+        .cta-box h3{font-family:'DM Serif Display',serif;color:var(--gold);font-size:1.15em;margin-bottom:8px;}
+        .cta-box p{font-size:0.85em;opacity:0.8;margin-bottom:16px;}
+        .cta-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+        .contact-section{margin-top:32px;padding-top:24px;border-top:2px solid var(--gold);display:none;animation:fadeIn 0.35s ease;} .contact-section.active{display:block;}
+        .footer-legal{font-size:0.7em;color:var(--grey-500);text-align:center;padding:14px 36px;border-top:1px solid var(--grey-200);}
+        @media(max-width:768px){.content{padding:20px;}.header{padding:20px;}.riasec-q .q-scale{flex-wrap:wrap;}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <img src="data:image/jpeg;base64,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" alt="CADP">
+        <h1>Quelle formation est faite pour vous ?</h1>
+        <p>4 etapes, 3 minutes — decouvrez votre profil et la formation ideale</p>
+        <div class="step-indicator" id="stepIndicator">
+            <span class="active">1. Parcours</span><span>|</span>
+            <span>2. Interets</span><span>|</span>
+            <span>3. Preferences</span><span>|</span>
+            <span>4. Projet</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="content">
+
+        <!-- ETAPE 1: PARCOURS -->
+        <div id="section1" class="section active">
+            <h2 class="section-title">Votre parcours</h2>
+            <p class="section-description">Quelques informations pour adapter nos recommandations a votre profil.</p>
+            <div class="form-row">
+                <div class="question">
+                    <div class="question-title">Quel est votre dernier diplome obtenu (ou en cours) ?</div>
+                    <div class="options">
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="aucun"><label>Aucun diplome / Brevet</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="cap"><label>CAP / BEP</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac"><label>Baccalaureat (general, techno ou pro)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac2"><label>Bac+2 (BTS, DUT, L2...)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac3plus"><label>Bac+3 ou plus</label></div>
+                    </div>
+                </div>
+                <div class="question">
+                    <div class="question-title">Quelle est votre situation actuelle ?</div>
+                    <div class="options">
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="lyceen"><label>Lyceen(ne) / Etudiant(e)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="demandeur"><label>Demandeur(se) d'emploi</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="salarie"><label>Salarie(e) en reconversion</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="autre"><label>Autre situation</label></div>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation"><div></div>
+                <button class="btn btn-primary" onclick="next()">Suivant — vos interets <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+            </div>
+        </div>
+
+        <!-- ETAPE 2: RIASEC -->
+        <div id="section2" class="section">
+            <h2 class="section-title">Vos centres d'interet</h2>
+            <p class="section-description">Pour chaque affirmation, indiquez dans quelle mesure elle vous correspond. Repondez spontanement, il n'y a pas de bonne ou mauvaise reponse.</p>
+            <div id="riasecQuestions"></div>
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="prev()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg> Retour</button>
+                <button class="btn btn-primary" onclick="next()">Suivant — vos preferences <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+            </div>
+        </div>
+
+        <!-- ETAPE 3: PREFERENCES -->
+        <div id="section3" class="section">
+            <h2 class="section-title">Vos preferences</h2>
+            <p class="section-description">Dans quel univers aimeriez-vous travailler ? Cochez tout ce qui vous attire.</p>
+            <div class="question">
+                <div class="question-title">Secteurs d'activite qui vous attirent <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(plusieurs choix possibles)</span></div>
+                <div class="options">
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="commerce"><label><div class="option-title">Commerce et vente</div><div class="option-desc">Magasins, grandes surfaces, e-commerce</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="banque"><label><div class="option-title">Banque et assurance</div><div class="option-desc">Agences, courtage, conseil financier</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="pme"><label><div class="option-title">PME et gestion d'entreprise</div><div class="option-desc">Administration, comptabilite, polyvalence</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="securite"><label><div class="option-title">Securite et prevention</div><div class="option-desc">Surete, protection, gestion des risques</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="rh"><label><div class="option-title">Ressources humaines</div><div class="option-desc">Recrutement, formation, accompagnement</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="aide"><label><div class="option-title">Aide a la personne</div><div class="option-desc">Domicile, enfants, personnes agees</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="industrie"><label><div class="option-title">Industrie et qualite</div><div class="option-desc">Production, qualite, environnement, QHSE</div></label></div>
+                </div>
+            </div>
+            <div class="question">
+                <div class="question-title">Comment evaluez-vous vos competences ? <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(auto-evaluation)</span></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Aisance a l'oral</label>
+                        <select name="comp_oral" id="compOral"><option value="2">Plutot timide</option><option value="3" selected>Correct</option><option value="4">A l'aise</option><option value="5">Tres a l'aise</option></select></div>
+                    <div class="form-group"><label>Aisance avec les chiffres</label>
+                        <select name="comp_chiffres" id="compChiffres"><option value="2">Plutot difficile</option><option value="3" selected>Correct</option><option value="4">A l'aise</option><option value="5">Tres a l'aise</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Sens de l'organisation</label>
+                        <select name="comp_orga" id="compOrga"><option value="2">A ameliorer</option><option value="3" selected>Correct</option><option value="4">Bien organise(e)</option><option value="5">Tres methodique</option></select></div>
+                    <div class="form-group"><label>Ecoute et empathie</label>
+                        <select name="comp_ecoute" id="compEcoute"><option value="2">Plutot reserve(e)</option><option value="3" selected>Correct</option><option value="4">Attentif(ve)</option><option value="5">Tres a l'ecoute</option></select></div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="prev()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg> Retour</button>
+                <button class="btn btn-primary" onclick="next()">Suivant — votre projet <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+            </div>
+        </div>
+
+        <!-- ETAPE 4: PROJET -->
+        <div id="section4" class="section">
+            <h2 class="section-title">Votre projet</h2>
+            <p class="section-description">Derniere etape avant vos resultats personnalises.</p>
+            <div class="form-row">
+                <div class="question">
+                    <div class="question-title">Quelle duree de formation preferez-vous ?</div>
+                    <div class="options">
+                        <div class="option" onclick="sel(this)"><input type="radio" name="duree" value="12"><label>12 mois (Titre pro ou Bachelor)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="duree" value="24"><label>24 mois (BTS)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="duree" value="indiff"><label>Peu importe</label></div>
+                    </div>
+                </div>
+                <div class="question">
+                    <div class="question-title">Qu'est-ce qui compte le plus pour vous ?</div>
+                    <div class="options">
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="emploi"><label>Trouver un emploi rapidement</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="passion"><label>Exercer un metier qui me plait</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="salaire"><label>Avoir un bon salaire</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="polyvalence"><label>Etre polyvalent(e)</label></div>
+                    </div>
+                </div>
+            </div>
+            <div class="question">
+                <div class="question-title">Avez-vous le permis de conduire ?</div>
+                <div class="options" style="flex-direction:row;gap:10px;">
+                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="oui"><label>Oui</label></div>
+                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="non"><label>Non</label></div>
+                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="encours"><label>En cours</label></div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="prev()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg> Retour</button>
+                <button class="btn btn-success" onclick="calculate()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Voir mes resultats</button>
+            </div>
+        </div>
+
+        <!-- RESULTATS -->
+        <div id="results" class="results">
+            <div class="results-header">
+                <h2>Votre bilan d'orientation</h2>
+                <p>Decouvrez votre profil de personnalite et les formations qui vous correspondent</p>
+            </div>
+            <div class="radar-section">
+                <h3>Votre profil RIASEC</h3>
+                <canvas id="radarChart" width="300" height="300" style="max-width:300px;"></canvas>
+                <div class="radar-legend" id="radarLegend"></div>
+                <div class="profile-desc" id="profileDesc"></div>
+            </div>
+            <h3 style="font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;">Formations recommandees pour votre profil</h3>
+            <div id="resultsContainer"></div>
+
+            <div class="cta-box">
+                <h3>Envie d'en savoir plus ?</h3>
+                <p>Recevez un bilan detaille par email, prenez rendez-vous ou inscrivez-vous a notre prochaine journee portes ouvertes.</p>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" onclick="showContact()">Je souhaite etre contacte(e)</button>
+                    <button class="btn btn-secondary" onclick="exportPDF()" style="background:var(--white);color:var(--navy);">Telecharger mon bilan PDF</button>
+                    <button class="btn btn-secondary" onclick="restart()" style="background:rgba(255,255,255,0.15);color:var(--white);">Recommencer</button>
+                </div>
+            </div>
+
+            <div id="contactSection" class="contact-section">
+                <h2 class="section-title">Vos coordonnees</h2>
+                <p class="section-description">Pour recevoir votre bilan complet et etre accompagne(e) dans votre orientation.</p>
+                <div class="form-row">
+                    <div class="form-group"><label>Prenom <span class="required">*</span></label><input type="text" id="prenom" placeholder="Votre prenom"></div>
+                    <div class="form-group"><label>Nom <span class="required">*</span></label><input type="text" id="nom" placeholder="Votre nom"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Email <span class="required">*</span></label><input type="email" id="email" placeholder="votre@email.com"></div>
+                    <div class="form-group"><label>Telephone <span class="required">*</span></label><input type="tel" id="telephone" placeholder="06 12 34 56 78"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Ville</label><input type="text" id="ville" placeholder="Votre ville"></div>
+                    <div class="form-group"><label>Date de naissance</label><input type="date" id="dateNaissance"></div>
+                </div>
+                <div class="form-group"><label>Un commentaire ou une question ?</label><textarea id="commentaire" rows="2" placeholder="Facultatif"></textarea></div>
+                <div style="text-align:center;margin-top:16px;">
+                    <button class="btn btn-success" onclick="sendData()" style="font-size:1em;padding:14px 36px;">Envoyer ma demande au CADP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-legal">(c) CADP 2026 — Campus Alternance Drome Provence — UFA du CFA IFIR Lyon<br>2 bd Frederic Mistral, 26700 Pierrelatte</div>
+</div>
+
+<script>
+// ===== CONFIGURATION =====
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_2OXPJpqF30VUr8nBdy3k-oiAgcLX1YbDxMOD8VbZ4iKFTtzsAGKEs1K7actvRktKrw/exec';
+
+let cur = 1;
+const total = 4;
+const riasec = {R:0,I:0,A:0,S:0,E:0,C:0};
+
+// ===== RIASEC QUESTIONS =====
+const riasecQs = [
+    {dim:'R',text:"J'aime reparer des choses, bricoler, travailler avec mes mains"},
+    {dim:'R',text:"Je prefere les activites physiques et concretes plutot que la theorie"},
+    {dim:'I',text:"J'aime comprendre comment les choses fonctionnent, analyser des problemes"},
+    {dim:'I',text:"Je suis curieux(se), j'aime apprendre et faire des recherches"},
+    {dim:'A',text:"J'aime creer, imaginer, innover et m'exprimer"},
+    {dim:'A',text:"Je suis sensible a l'esthetique, au design, a la communication visuelle"},
+    {dim:'S',text:"J'aime aider les autres, ecouter, accompagner les personnes"},
+    {dim:'S',text:"Je me sens a l'aise pour travailler en equipe et collaborer"},
+    {dim:'E',text:"J'aime convaincre, negocier, prendre des initiatives"},
+    {dim:'E',text:"Je me vois bien diriger un projet ou manager une equipe"},
+    {dim:'C',text:"J'aime classer, organiser, suivre des procedures precises"},
+    {dim:'C',text:"Je suis rigoureux(se) et j'apprecie le travail bien structure"}
+];
+
+// Generate RIASEC questions
+(function(){
+    var container = document.getElementById('riasecQuestions');
+    riasecQs.forEach(function(q, i){
+        var html = '<div class="riasec-q" data-dim="'+q.dim+'" data-idx="'+i+'">';
+        html += '<div class="q-text">'+q.text+'</div>';
+        html += '<div class="q-scale">';
+        var labels = ['Pas du tout','Peu','Moyennement','Assez bien','Tout a fait'];
+        for (var v=1; v<=5; v++) {
+            html += '<label onclick="scoreRiasec(this,'+i+',\''+q.dim+'\','+v+')" data-val="'+v+'">'+labels[v-1]+'</label>';
+        }
+        html += '</div></div>';
+        container.innerHTML += html;
+    });
+})();
+
+function scoreRiasec(el, idx, dim, val) {
+    var parent = el.closest('.q-scale');
+    parent.querySelectorAll('label').forEach(function(l){ l.classList.remove('checked'); });
+    el.classList.add('checked');
+    el.closest('.riasec-q').dataset.score = val;
+}
+
+// ===== FORMATIONS =====
+const formations = {
+    gpme:{name:"BTS GPME",full:"Gestion de la PME",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
+        desc:"Formation polyvalente : bras droit du dirigeant. Gestion, administration, RH, commercial.",
+        debouches:["Assistant(e) de gestion","Office manager","Collaborateur de dirigeant","Assistant(e) RH"],
+        tags:["Polyvalent","PME","Administratif"],prereq:["bac","bac2","bac3plus"],
+        riasec:{C:5,E:2,S:2},p:0},
+    ndrc:{name:"BTS NDRC",full:"Negociation et Digitalisation de la Relation Client",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
+        desc:"Formation commerciale complete : prospection, negociation, relation client, digital.",
+        debouches:["Commercial(e) terrain","Charge(e) de clientele","Technico-commercial","Responsable secteur"],
+        tags:["Commercial","Negociation","Digital"],prereq:["bac","bac2","bac3plus"],
+        riasec:{E:5,S:3,C:2},p:0},
+    mco:{name:"BTS MCO",full:"Management Commercial Operationnel",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
+        desc:"Formation au management de point de vente : equipe, animation commerciale, resultats.",
+        debouches:["Manager de rayon","Responsable adjoint","Chef de secteur","Directeur de magasin"],
+        tags:["Management","Commerce","Equipe"],prereq:["bac","bac2","bac3plus"],
+        riasec:{E:4,S:4,C:2},p:0},
+    cg:{name:"BTS CG",full:"Comptabilite et Gestion",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
+        desc:"Formation comptable : saisie, declarations fiscales, controle de gestion, outils numeriques.",
+        debouches:["Comptable","Collaborateur d'expert-comptable","Gestionnaire de paie","Controleur de gestion junior"],
+        tags:["Comptabilite","Chiffres","Rigueur"],prereq:["bac","bac2","bac3plus"],
+        riasec:{C:5,I:3,R:1},p:0},
+    mos:{name:"BTS MOS",full:"Management Operationnel de la Securite",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
+        desc:"Formation management securite et surete : equipes, risques, conformite reglementaire.",
+        debouches:["Chef de site securite","Responsable surete","Manager operationnel","Adjoint de direction securite"],
+        tags:["Securite","Management","Prevention"],prereq:["bac","bac2","bac3plus"],
+        riasec:{E:3,C:3,S:3},p:0},
+    advf:{name:"TP ADVF",full:"Assistant(e) De Vie aux Familles",niv:"Niveau 3 (CAP)",duree:"12 mois",rythme:"Variable",
+        desc:"Formation aide a domicile : accompagnement personnes fragiles, garde d'enfants, entretien.",
+        debouches:["Auxiliaire de vie","Aide a domicile","Garde d'enfants","Agent en EHPAD"],
+        tags:["Social","Aide","Domicile"],prereq:["aucun","cap","bac","bac2","bac3plus"],
+        riasec:{S:5,R:2,C:1},p:0},
+    amum:{name:"TP AMUM",full:"Assistant Manager d'Unite Marchande",niv:"Niveau 4 (Bac)",duree:"12 mois",rythme:"Variable",
+        desc:"Formation adjoint de responsable en commerce : rayon, stocks, equipe, indicateurs.",
+        debouches:["Adjoint de responsable","Chef de rayon","Responsable de stock","Manager junior"],
+        tags:["Commerce","Stocks","Equipe"],prereq:["aucun","cap","bac","bac2","bac3plus"],
+        riasec:{E:3,C:3,S:2},p:0},
+    bachelor_qhse:{name:"Bachelor QHSE",full:"Qualite Hygiene Securite Environnement",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
+        desc:"Formation responsable prevention et conformite : systeme qualite, audits, QHSE.",
+        debouches:["Responsable QHSE","Animateur securite","Auditeur qualite","Charge de prevention"],
+        tags:["Qualite","Securite","Environnement"],prereq:["bac2","bac3plus"],
+        riasec:{C:4,I:3,R:2},p:0},
+    bachelor_banque:{name:"Bachelor Banque Assurance",full:"Charge(e) de Clientele Banque Assurance",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
+        desc:"Formation conseiller expert en produits financiers et assurances. Gestion de portefeuille.",
+        debouches:["Charge(e) de clientele","Conseiller bancaire","Gestionnaire de patrimoine","Courtier"],
+        tags:["Banque","Assurance","Conseil"],prereq:["bac2","bac3plus"],
+        riasec:{E:4,C:3,S:2},p:0},
+    bachelor_rh:{name:"Bachelor CDRH",full:"Charge(e) de Developpement des Ressources Humaines",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
+        desc:"Formation RH operationnel : recrutement, formation, GPEC, marque employeur, droit social.",
+        debouches:["Charge(e) de recrutement","Gestionnaire RH","Charge(e) de formation","Assistant(e) DRH"],
+        tags:["RH","Recrutement","Formation"],prereq:["bac2","bac3plus"],
+        riasec:{S:4,E:3,C:2},p:0}
+};
+
+// ===== RIASEC DESCRIPTIONS =====
+const riasecDesc = {
+    R:"Realiste — Vous aimez les activites concretes, manuelles et techniques.",
+    I:"Investigateur — Vous aimez analyser, comprendre et resoudre des problemes.",
+    A:"Artistique — Vous aimez creer, innover et vous exprimer.",
+    S:"Social — Vous aimez aider, accompagner et travailler avec les autres.",
+    E:"Entreprenant — Vous aimez convaincre, diriger et prendre des initiatives.",
+    C:"Conventionnel — Vous aimez organiser, structurer et suivre des methodes."
+};
+const riasecColors = {R:'#E53935',I:'#1E88E5',A:'#8E24AA',S:'#43A047',E:'#FB8C00',C:'#5D4037'};
+
+// ===== NAVIGATION =====
+const stepIdx = [0,2,4,6];
+function updateUI(){
+    document.getElementById('progressFill').style.width=(cur/total*100)+'%';
+    var spans=document.querySelectorAll('#stepIndicator span');
+    spans.forEach(function(s){s.classList.remove('active');});
+    if(cur<=4) spans[stepIdx[cur-1]].classList.add('active');
+}
+function next(){if(cur<total){document.getElementById('section'+cur).classList.remove('active');cur++;document.getElementById('section'+cur).classList.add('active');updateUI();window.scrollTo(0,0);}}
+function prev(){if(cur>1){document.getElementById('section'+cur).classList.remove('active');cur--;document.getElementById('section'+cur).classList.add('active');updateUI();window.scrollTo(0,0);}}
+function sel(el){var inp=el.querySelector('input'),name=inp.name;document.querySelectorAll('input[name="'+name+'"]').forEach(function(o){o.closest('.option').classList.remove('selected');});inp.checked=true;el.classList.add('selected');}
+function multi(el){var inp=el.querySelector('input');inp.checked=!inp.checked;el.classList.toggle('selected',inp.checked);}
+function showContact(){document.getElementById('contactSection').classList.add('active');document.getElementById('contactSection').scrollIntoView({behavior:'smooth'});}
+
+// ===== CALCULATE =====
+function calculate(){
+    // Compute RIASEC scores
+    Object.keys(riasec).forEach(function(k){riasec[k]=0;});
+    document.querySelectorAll('.riasec-q').forEach(function(q){
+        var dim=q.dataset.dim;
+        var score=parseInt(q.dataset.score)||0;
+        riasec[dim]+=score;
+    });
+
+    // Reset formation points
+    Object.keys(formations).forEach(function(k){formations[k].p=0;});
+
+    // Niveau eligibility
+    var nivInp=document.querySelector('input[name="niveau"]:checked');
+    var niv=nivInp?nivInp.value:'bac';
+    Object.keys(formations).forEach(function(k){
+        var f=formations[k];
+        if(f.prereq&&!f.prereq.includes(niv)) f.p-=100;
+        // RIASEC matching
+        if(f.riasec){Object.keys(f.riasec).forEach(function(dim){f.p+=riasec[dim]*f.riasec[dim];});}
+    });
+
+    // Sector bonus
+    var sectMap={commerce:['mco','ndrc','amum'],banque:['bachelor_banque','ndrc'],pme:['gpme','cg','bachelor_rh'],securite:['mos','bachelor_qhse'],rh:['bachelor_rh','gpme'],aide:['advf'],industrie:['bachelor_qhse','mos']};
+    document.querySelectorAll('input[name="secteur"]:checked').forEach(function(inp){
+        var s=inp.value;if(sectMap[s])sectMap[s].forEach(function(f){if(formations[f])formations[f].p+=20;});
+    });
+
+    // Competences
+    var oral=parseInt(document.getElementById('compOral').value);
+    var chiffres=parseInt(document.getElementById('compChiffres').value);
+    var orga=parseInt(document.getElementById('compOrga').value);
+    var ecoute=parseInt(document.getElementById('compEcoute').value);
+    if(oral>=4){formations.ndrc.p+=15;formations.mco.p+=10;formations.bachelor_banque.p+=10;}
+    if(chiffres>=4){formations.cg.p+=20;formations.gpme.p+=10;formations.bachelor_qhse.p+=5;}
+    if(orga>=4){formations.gpme.p+=15;formations.cg.p+=10;formations.mos.p+=10;}
+    if(ecoute>=4){formations.advf.p+=20;formations.bachelor_rh.p+=15;formations.mco.p+=5;}
+
+    // Duration preference
+    var dureeInp=document.querySelector('input[name="duree"]:checked');
+    if(dureeInp&&dureeInp.value==='12'){Object.keys(formations).forEach(function(k){if(formations[k].duree==='12 mois')formations[k].p+=10;});}
+    if(dureeInp&&dureeInp.value==='24'){Object.keys(formations).forEach(function(k){if(formations[k].duree==='24 mois')formations[k].p+=10;});}
+
+    // Priority
+    var prioInp=document.querySelector('input[name="priorite"]:checked');
+    if(prioInp){
+        if(prioInp.value==='emploi'){formations.ndrc.p+=8;formations.advf.p+=8;formations.mos.p+=8;}
+        if(prioInp.value==='salaire'){formations.bachelor_banque.p+=10;formations.ndrc.p+=8;formations.cg.p+=5;}
+        if(prioInp.value==='polyvalence'){formations.gpme.p+=12;formations.mco.p+=8;}
+        if(prioInp.value==='passion'){/* no bonus, RIASEC drives it */}
+    }
+
+    displayResults();
+}
+
+function displayResults(){
+    var sorted=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;});
+    var container=document.getElementById('resultsContainer');
+    container.innerHTML='';
+
+    sorted.slice(0,3).forEach(function(entry,i){
+        var key=entry[0],d=entry[1];
+        var rc=i<2?'rank-'+(i+1):'';
+        var rt=i===0?'Meilleure correspondance':i===1?'Tres adapte':'Adapte';
+        var tagsHtml=d.tags.map(function(t){return '<span class="result-tag">'+t+'</span>';}).join('');
+        var debHtml=d.debouches.map(function(db){return db;}).join(' — ');
+        container.innerHTML+='<div class="result-card '+rc+'"><span class="result-rank">'+rt+'</span>'+
+            '<h3 class="result-title">'+d.name+'</h3><p class="result-subtitle">'+d.full+' — '+d.niv+' — '+d.duree+' — '+d.rythme+'</p>'+
+            '<div class="result-tags">'+tagsHtml+'</div>'+
+            '<p class="result-description">'+d.desc+'</p>'+
+            '<div class="result-debouches"><strong>Debouches :</strong>'+debHtml+'</div></div>';
+    });
+
+    drawRadar();
+    document.getElementById('section'+cur).classList.remove('active');
+    document.getElementById('results').classList.add('active');
+    document.querySelectorAll('#stepIndicator span').forEach(function(s){s.classList.remove('active');});
+    document.getElementById('progressFill').style.width='100%';
+    window.scrollTo(0,0);
+}
+
+// ===== RADAR CHART =====
+function drawRadar(){
+    var canvas=document.getElementById('radarChart');
+    var ctx=canvas.getContext('2d');
+    var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=110;
+    ctx.clearRect(0,0,W,H);
+
+    var dims=['R','I','A','S','E','C'];
+    var labels=['Realiste','Investigateur','Artistique','Social','Entreprenant','Conventionnel'];
+    var maxVal=10;
+    var angles=dims.map(function(_,i){return -Math.PI/2+i*2*Math.PI/6;});
+
+    // Grid
+    [0.2,0.4,0.6,0.8,1.0].forEach(function(pct){
+        ctx.beginPath();
+        for(var i=0;i<6;i++){
+            var x=cx+Math.cos(angles[i])*R*pct;
+            var y=cy+Math.sin(angles[i])*R*pct;
+            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.closePath();ctx.strokeStyle='#E8E6E3';ctx.lineWidth=1;ctx.stroke();
+    });
+
+    // Axes
+    for(var i=0;i<6;i++){
+        ctx.beginPath();ctx.moveTo(cx,cy);
+        ctx.lineTo(cx+Math.cos(angles[i])*R,cy+Math.sin(angles[i])*R);
+        ctx.strokeStyle='#D4D1CC';ctx.lineWidth=1;ctx.stroke();
+    }
+
+    // Data
+    ctx.beginPath();
+    for(var i=0;i<6;i++){
+        var val=riasec[dims[i]]/maxVal;
+        var x=cx+Math.cos(angles[i])*R*val;
+        var y=cy+Math.sin(angles[i])*R*val;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle='rgba(201,168,76,0.2)';ctx.fill();
+    ctx.strokeStyle='#C9A84C';ctx.lineWidth=2.5;ctx.stroke();
+
+    // Dots + Labels
+    for(var i=0;i<6;i++){
+        var val=riasec[dims[i]]/maxVal;
+        var x=cx+Math.cos(angles[i])*R*val;
+        var y=cy+Math.sin(angles[i])*R*val;
+        ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=riasecColors[dims[i]];ctx.fill();
+
+        var lx=cx+Math.cos(angles[i])*(R+22);
+        var ly=cy+Math.sin(angles[i])*(R+22);
+        ctx.font='bold 10px DM Sans';ctx.fillStyle=riasecColors[dims[i]];ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(labels[i],lx,ly);
+    }
+
+    // Legend + description
+    var sorted=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
+    var top3=sorted.slice(0,3);
+    var legendDiv=document.getElementById('radarLegend');
+    legendDiv.innerHTML='';
+    top3.forEach(function(entry){
+        var dim=entry[0],score=entry[1];
+        legendDiv.innerHTML+='<span class="radar-legend-item" style="background:'+riasecColors[dim]+'20;color:'+riasecColors[dim]+';">'+dim+' : '+score+'/10</span>';
+    });
+
+    var descDiv=document.getElementById('profileDesc');
+    var topDim=sorted[0][0];
+    var secDim=sorted[1][0];
+    descDiv.innerHTML='<strong>Votre profil dominant : '+topDim+secDim+'</strong><br>'+riasecDesc[topDim]+'<br>'+riasecDesc[secDim];
+}
+
+// ===== PDF EXPORT =====
+function exportPDF(){
+    var fd=getFormData();
+    var {jsPDF}=window.jspdf;
+    var doc=new jsPDF();
+    var y=20,pw=doc.internal.pageSize.width,m=20;
+
+    doc.setFontSize(14);doc.setTextColor(20,30,60);doc.setFont("helvetica","bold");
+    doc.text("CADP — Bilan d'orientation",pw/2,y,{align:"center"});y+=12;
+
+    if(fd.prenom){
+        doc.setFontSize(9);doc.setFont("helvetica","normal");doc.setTextColor(50,50,50);
+        doc.text('Candidat : '+fd.prenom+' '+fd.nom,m,y);y+=5;
+        if(fd.email)doc.text('Email : '+fd.email+' | Tel : '+(fd.telephone||'-'),m,y);y+=10;
+    }
+
+    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(20,30,60);
+    doc.text("Profil RIASEC",m,y);y+=7;
+    var sorted=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
+    doc.setFontSize(9);doc.setFont("helvetica","normal");
+    sorted.forEach(function(e){doc.text(e[0]+' : '+e[1]+'/10',m,y);y+=5;});
+    y+=5;
+
+    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(20,30,60);
+    doc.text("Formations recommandees",m,y);y+=8;
+    var sortedF=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;}).slice(0,3);
+    doc.setFontSize(9);
+    sortedF.forEach(function(f,i){
+        var d=f[1];
+        doc.setFont("helvetica","bold");doc.setTextColor(i===0?[27,107,58]:[100,100,100]);
+        doc.text((i+1)+'. '+d.name+' — '+d.full,m,y);y+=5;
+        doc.setFont("helvetica","normal");doc.setTextColor(100,100,100);
+        doc.text('   '+d.niv+' | '+d.duree+' | '+d.rythme,m,y);y+=4;
+        doc.text('   '+d.desc,m,y,{maxWidth:pw-2*m});y+=10;
+    });
+
+    doc.setFontSize(7);doc.setTextColor(150,150,150);
+    doc.text("CADP — Campus Alternance Drome Provence — 2 bd Frederic Mistral, 26700 Pierrelatte — (c) 2026",pw/2,doc.internal.pageSize.height-10,{align:"center"});
+    var filename=fd.prenom?'Bilan_'+fd.prenom+'_'+fd.nom+'.pdf':'Bilan_orientation_CADP.pdf';
+    doc.save(filename);
+}
+
+// ===== CONTACT =====
+function getFormData(){
+    return {
+        prenom:(document.getElementById('prenom')?.value||'').trim(),
+        nom:(document.getElementById('nom')?.value||'').trim(),
+        email:(document.getElementById('email')?.value||'').trim(),
+        telephone:(document.getElementById('telephone')?.value||'').trim(),
+        ville:(document.getElementById('ville')?.value||'').trim(),
+        dateNaissance:(document.getElementById('dateNaissance')?.value||''),
+        commentaire:(document.getElementById('commentaire')?.value||'').trim()
+    };
+}
+
+function sendData(){
+    var fd=getFormData();
+    if(!fd.prenom||!fd.nom||!fd.email||!fd.telephone){alert('Merci de remplir au minimum : prenom, nom, email et telephone.');return;}
+
+    var nivInp=document.querySelector('input[name="niveau"]:checked');
+    var sitInp=document.querySelector('input[name="situation"]:checked');
+    var sortedR=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
+    var sortedF=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;}).slice(0,3);
+
+    var payload={
+        prenom:fd.prenom, nom:fd.nom, email:fd.email, telephone:fd.telephone,
+        ville:fd.ville, dateNaissance:fd.dateNaissance,
+        niveau:nivInp?nivInp.value:'',
+        situation:sitInp?sitInp.value:'',
+        profilRIASEC:sortedR[0][0]+sortedR[1][0]+' ('+sortedR.map(function(e){return e[0]+':'+e[1];}).join(', ')+')',
+        formation1:sortedF[0]?sortedF[0][1].name+' — '+sortedF[0][1].full:'',
+        formation2:sortedF[1]?sortedF[1][1].name+' — '+sortedF[1][1].full:'',
+        formation3:sortedF[2]?sortedF[2][1].name+' — '+sortedF[2][1].full:'',
+        commentaire:fd.commentaire,
+        type:'candidat'
+    };
+
+    var btn=document.querySelector('#contactSection .btn-success');
+    var originalText=btn.textContent;
+
+    if(SCRIPT_URL==='PAS_ENCORE_CONFIGURE'){
+        var subject='Candidature orientation — '+fd.prenom+' '+fd.nom;
+        var body='CANDIDAT : '+fd.prenom+' '+fd.nom+'\nEMAIL : '+fd.email+'\nTEL : '+fd.telephone+'\nPROFIL : '+payload.profilRIASEC+'\nFORMATIONS :\n1. '+payload.formation1+'\n2. '+payload.formation2+(payload.formation3?'\n3. '+payload.formation3:'')+'\n\nCordialement';
+        window.location.href='mailto:contact@cadp.pro?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        return;
+    }
+
+    btn.textContent='Envoi en cours...';btn.disabled=true;
+    fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+    }).then(function(){
+        document.getElementById('contactSection').innerHTML=
+            '<div style="text-align:center;padding:40px 20px;">'
+            +'<div style="width:60px;height:60px;border-radius:50%;background:#E8F5E9;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;"><svg width="28" height="28" fill="none" stroke="#1B6B3A" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>'
+            +'<h2 style="font-family:DM Serif Display,serif;color:#141E3C;margin-bottom:12px;">Demande bien recue !</h2>'
+            +'<p style="color:#4A4744;margin-bottom:8px;">Merci <strong>'+payload.prenom+'</strong>, un conseiller CADP vous recontactera pour discuter de votre orientation.</p>'
+            +'<p style="font-size:0.85em;color:#8A8680;">Campus Alternance Drome Provence<br>04 75 00 34 56 — contact@cadp.pro</p>'
+            +'</div>';
+    }).catch(function(){
+        btn.textContent='Erreur — reessayez';btn.disabled=false;
+        setTimeout(function(){btn.textContent=originalText;btn.disabled=false;},3000);
+    });
+}
+
+function restart(){
+    Object.keys(formations).forEach(function(k){formations[k].p=0;});
+    Object.keys(riasec).forEach(function(k){riasec[k]=0;});
+    document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(function(i){
+        i.checked=false;var p=i.closest('.option');if(p)p.classList.remove('selected');
+    });
+    document.querySelectorAll('.q-scale label').forEach(function(l){l.classList.remove('checked');});
+    document.querySelectorAll('.riasec-q').forEach(function(q){delete q.dataset.score;});
+    document.querySelectorAll('#contactSection input,#contactSection textarea').forEach(function(i){i.value='';});
+    document.querySelectorAll('select').forEach(function(s){s.selectedIndex=1;});
+    document.getElementById('results').classList.remove('active');
+    document.getElementById('contactSection').classList.remove('active');
+    document.getElementById('section1').classList.add('active');
+    cur=1;updateUI();window.scrollTo(0,0);
+}
+
+// ===== CONFIG PANEL =====
+if(window.location.search.indexOf('config')!==-1){
+    document.querySelector('.container').innerHTML=
+    '<div style="padding:48px;max-width:600px;margin:0 auto;">'
+    +'<div style="text-align:center;margin-bottom:32px;">'
+    +'<h1 style="font-family:DM Serif Display,serif;color:#141E3C;font-size:1.6em;margin-bottom:8px;">Configuration — Questionnaire Candidats</h1>'
+    +'<p style="color:#8A8680;font-size:0.9em;">Page visible uniquement via ?config</p></div>'
+    +'<div style="background:#F8F3E6;border:2px solid #C9A84C;border-radius:10px;padding:24px;margin-bottom:24px;">'
+    +'<h3 style="color:#141E3C;margin-bottom:12px;font-size:1em;">Collez votre URL Google Apps Script</h3>'
+    +'<input id="configUrl" type="text" placeholder="https://script.google.com/macros/s/AKfycb.../exec" style="width:100%;padding:12px;border:2px solid #E8E6E3;border-radius:8px;font-size:0.9em;font-family:inherit;margin-bottom:8px;">'
+    +'<p id="configStatus" style="font-size:0.8em;color:#8A8680;"></p></div>'
+    +'<div style="background:#E8F5E9;border:2px solid #C8E6C9;border-radius:10px;padding:24px;margin-bottom:24px;">'
+    +'<button id="configBtn" onclick="genConfig()" style="background:#1B6B3A;color:white;border:none;padding:14px 28px;border-radius:8px;font-size:0.95em;font-weight:600;cursor:pointer;font-family:inherit;width:100%;">Generer mon fichier index.html</button></div>'
+    +'<div style="text-align:center;"><a href="?" style="color:#C9A84C;font-size:0.85em;">Voir le questionnaire</a></div></div>';
+}
+function genConfig(){
+    var url=document.getElementById('configUrl').value.trim();
+    if(!url||!url.startsWith('https://script.google.com/')){document.getElementById('configStatus').textContent="L'URL doit commencer par https://script.google.com/";document.getElementById('configStatus').style.color='#A63D2F';return;}
+    var fullHtml='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    fullHtml=fullHtml.replace("const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_2OXPJpqF30VUr8nBdy3k-oiAgcLX1YbDxMOD8VbZ4iKFTtzsAGKEs1K7actvRktKrw/exec'","const SCRIPT_URL = '"+url+"'");
+    var blob=new Blob([fullHtml],{type:'text/html'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';a.click();
+    document.getElementById('configBtn').textContent='Fichier telecharge !';document.getElementById('configBtn').style.background='#C9A84C';
+}
+
+updateUI();
+</script>
+</body>
+</html>
