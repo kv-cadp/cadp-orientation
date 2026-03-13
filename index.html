@@ -6,107 +6,18 @@
     <title>Quelle formation pour vous ? — CADP</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --navy:#141E3C;--navy-light:#1E2D52;--navy-dark:#0D1529;
-            --gold:#C9A84C;--gold-light:#E0C97A;--gold-bg:#F8F3E6;
-            --green:#1B6B3A;--green-light:#E8F5E9;
-            --red:#A63D2F;--red-light:#FFF0ED;
-            --orange:#B8651B;--orange-light:#FFF5EB;
-            --blue:#1565C0;--blue-light:#E3F2FD;
-            --purple:#6A1B9A;--purple-light:#F3E5F5;
-            --grey-50:#FAFAF9;--grey-100:#F4F3F1;--grey-200:#E8E6E3;--grey-300:#D4D1CC;
-            --grey-500:#8A8680;--grey-700:#4A4744;--grey-900:#1C1B1A;--white:#FFFFFF;
-            --shadow-md:0 4px 16px rgba(20,30,60,0.08);--shadow-lg:0 12px 40px rgba(20,30,60,0.12);
-            --radius:10px;--radius-lg:16px;
-        }
-        *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'DM Sans',sans-serif;background:var(--navy-dark);min-height:100vh;padding:20px;color:var(--grey-900);line-height:1.6;}
-        .container{max-width:880px;margin:0 auto;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;}
-        .header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:var(--white);padding:28px 36px;text-align:center;}
-        .header img{height:56px;margin-bottom:12px;}
-        .header h1{font-family:'DM Serif Display',serif;font-size:1.5em;margin-bottom:4px;color:var(--gold);}
-        .header p{font-size:0.9em;opacity:0.8;}
-        .step-indicator{display:flex;justify-content:center;gap:6px;margin-top:14px;font-size:0.72em;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;}
-        .step-indicator span{opacity:0.35;} .step-indicator span.active{opacity:1;color:var(--gold);}
-        .progress-bar{width:100%;height:5px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;margin-top:10px;}
-        .progress-fill{height:100%;background:var(--gold);width:0%;transition:width 0.4s ease;}
-        .content{padding:36px;}
-        .section{display:none;animation:fadeIn 0.35s ease;} .section.active{display:block;}
-        @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
-        .section-title{font-family:'DM Serif Display',serif;font-size:1.3em;color:var(--navy);margin-bottom:6px;}
-        .section-description{color:var(--grey-500);margin-bottom:24px;font-size:0.9em;}
-        .question{margin-bottom:22px;}
-        .question-title{font-size:0.95em;color:var(--grey-900);margin-bottom:10px;font-weight:600;}
-        .form-group{margin-bottom:16px;}
-        .form-group label{display:block;color:var(--grey-700);font-weight:600;margin-bottom:5px;font-size:0.85em;}
-        .form-group .required{color:var(--gold);}
-        .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid var(--grey-200);border-radius:var(--radius);font-size:0.95em;font-family:inherit;transition:all 0.2s;background:var(--white);}
-        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,30,60,0.08);}
-        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-        @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
-        .options{display:flex;flex-direction:column;gap:7px;}
-        .option{background:var(--grey-50);padding:11px 14px;border-radius:var(--radius);cursor:pointer;transition:all 0.2s;border:2px solid var(--grey-200);display:flex;align-items:flex-start;gap:10px;}
-        .option:hover{background:var(--grey-100);border-color:var(--grey-300);}
-        .option input{width:16px;height:16px;cursor:pointer;accent-color:var(--gold);flex-shrink:0;margin-top:3px;pointer-events:none;}
-        .option.selected{background:var(--gold-bg);border-color:var(--gold);}
-        .option label{cursor:pointer;flex:1;user-select:none;font-size:0.88em;}
-        .option-title{font-weight:600;margin-bottom:1px;} .option-desc{font-size:0.78em;color:var(--grey-500);}
-        /* RIASEC Slider */
-        .riasec-q{background:var(--grey-50);border:2px solid var(--grey-200);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;}
-        .riasec-q .q-text{font-size:0.88em;font-weight:600;color:var(--grey-900);margin-bottom:10px;}
-        .riasec-q .q-scale{display:flex;align-items:center;gap:0;justify-content:space-between;}
-        .riasec-q .q-scale label{font-size:0.75em;color:var(--grey-500);text-align:center;cursor:pointer;flex:1;padding:6px 2px;border-radius:6px;transition:all 0.15s;}
-        .riasec-q .q-scale label:hover{background:var(--grey-100);}
-        .riasec-q .q-scale input{display:none;}
-        .riasec-q .q-scale label.checked{background:var(--gold-bg);color:var(--navy);font-weight:700;border:2px solid var(--gold);}
-        .riasec-q .q-scale .scale-ends{display:flex;justify-content:space-between;font-size:0.7em;color:var(--grey-500);margin-top:4px;}
-        .navigation{display:flex;justify-content:space-between;margin-top:30px;padding-top:18px;border-top:1px solid var(--grey-200);gap:10px;}
-        .btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:0.9em;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;}
-        .btn-primary{background:var(--gold);color:var(--navy);} .btn-primary:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:var(--shadow-md);}
-        .btn-secondary{background:var(--grey-200);color:var(--grey-700);} .btn-secondary:hover{background:var(--grey-300);}
-        .btn-success{background:var(--green);color:var(--white);} .btn-success:hover{opacity:0.9;}
-        .btn svg{width:16px;height:16px;}
-        /* Results */
-        .results{display:none;} .results.active{display:block;animation:fadeIn 0.4s ease;}
-        .results-header{text-align:center;margin-bottom:24px;}
-        .results-header h2{font-family:'DM Serif Display',serif;font-size:1.4em;color:var(--navy);margin-bottom:6px;}
-        .radar-section{text-align:center;margin-bottom:28px;padding:24px;background:var(--grey-50);border-radius:var(--radius-lg);}
-        .radar-section h3{font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;}
-        .radar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;}
-        .radar-legend-item{font-size:0.75em;padding:4px 10px;border-radius:12px;font-weight:600;}
-        .profile-desc{background:var(--gold-bg);border-radius:var(--radius);padding:14px 18px;margin-top:14px;font-size:0.85em;color:var(--navy);text-align:left;}
-        .result-card{background:var(--grey-50);padding:18px;border-radius:var(--radius);margin-bottom:12px;border-left:5px solid var(--grey-300);}
-        .result-card.rank-1{border-left-color:var(--green);background:var(--green-light);}
-        .result-card.rank-2{border-left-color:var(--gold);background:var(--gold-bg);}
-        .result-rank{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:4px;color:var(--white);display:inline-block;margin-bottom:8px;}
-        .result-card.rank-1 .result-rank{background:var(--green);} .result-card.rank-2 .result-rank{background:var(--gold);color:var(--navy);} .result-card .result-rank{background:var(--grey-500);}
-        .result-title{font-family:'DM Serif Display',serif;font-size:1.1em;color:var(--navy);margin-bottom:2px;}
-        .result-subtitle{font-size:0.78em;color:var(--grey-500);margin-bottom:8px;}
-        .result-description{color:var(--grey-700);font-size:0.83em;margin-bottom:12px;}
-        .result-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
-        .result-tag{font-size:0.72em;padding:3px 8px;border-radius:10px;font-weight:600;background:var(--blue-light);color:var(--blue);}
-        .result-debouches{background:var(--white);padding:12px;border-radius:var(--radius);font-size:0.8em;color:var(--grey-700);}
-        .result-debouches strong{display:block;margin-bottom:4px;color:var(--grey-900);font-size:0.85em;}
-        .cta-box{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);border-radius:var(--radius-lg);padding:28px;text-align:center;margin-top:32px;color:var(--white);}
-        .cta-box h3{font-family:'DM Serif Display',serif;color:var(--gold);font-size:1.15em;margin-bottom:8px;}
-        .cta-box p{font-size:0.85em;opacity:0.8;margin-bottom:16px;}
-        .cta-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
-        .contact-section{margin-top:32px;padding-top:24px;border-top:2px solid var(--gold);display:none;animation:fadeIn 0.35s ease;} .contact-section.active{display:block;}
-        .footer-legal{font-size:0.7em;color:var(--grey-500);text-align:center;padding:14px 36px;border-top:1px solid var(--grey-200);}
-        @media(max-width:768px){.content{padding:20px;}.header{padding:20px;}.riasec-q .q-scale{flex-wrap:wrap;}}
-    </style>
+    <style>:root{--navy:#141E3C;--navy-light:#1E2D52;--navy-dark:#0D1529;--gold:#C9A84C;--gold-light:#E0C97A;--gold-bg:#F8F3E6;--green:#1B6B3A;--green-light:#E8F5E9;--red:#A63D2F;--red-light:#FFF0ED;--orange:#B8651B;--orange-light:#FFF5EB;--blue:#1565C0;--blue-light:#E3F2FD;--purple:#6A1B9A;--purple-light:#F3E5F5;--grey-50:#FAFAF9;--grey-100:#F4F3F1;--grey-200:#E8E6E3;--grey-300:#D4D1CC;--grey-500:#8A8680;--grey-700:#4A4744;--grey-900:#1C1B1A;--white:#FFFFFF;--shadow-md:0 4px 16px rgba(20,30,60,0.08);--shadow-lg:0 12px 40px rgba(20,30,60,0.12);--radius:10px;--radius-lg:16px;}*{margin:0;padding:0;box-sizing:border-box;}body{font-family:'DM Sans',sans-serif;background:var(--navy-dark);min-height:100vh;padding:20px;color:var(--grey-900);line-height:1.6;}.container{max-width:880px;margin:0 auto;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;}.header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:var(--white);padding:28px 36px;text-align:center;}.header img{height:56px;margin-bottom:12px;}.header h1{font-family:'DM Serif Display',serif;font-size:1.5em;margin-bottom:4px;color:var(--gold);}.header p{font-size:0.9em;opacity:0.8;}.step-indicator{display:flex;justify-content:center;gap:6px;margin-top:14px;font-size:0.72em;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;}.step-indicator span{opacity:0.35;}.step-indicator span.active{opacity:1;color:var(--gold);}.progress-bar{width:100%;height:5px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;margin-top:10px;}.progress-fill{height:100%;background:var(--gold);width:0%;transition:width 0.4s ease;}.content{padding:36px;}.section{display:none;animation:fadeIn 0.35s ease;}.section.active{display:block;}@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}.section-title{font-family:'DM Serif Display',serif;font-size:1.3em;color:var(--navy);margin-bottom:6px;}.section-description{color:var(--grey-500);margin-bottom:24px;font-size:0.9em;}.question{margin-bottom:22px;}.question-title{font-size:0.95em;color:var(--grey-900);margin-bottom:10px;font-weight:600;}.form-group{margin-bottom:16px;}.form-group label{display:block;color:var(--grey-700);font-weight:600;margin-bottom:5px;font-size:0.85em;}.form-group .required{color:var(--gold);}.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid var(--grey-200);border-radius:var(--radius);font-size:0.95em;font-family:inherit;transition:all 0.2s;background:var(--white);}.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,30,60,0.08);}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}@media(max-width:600px){.form-row{grid-template-columns:1fr;}}.options{display:flex;flex-direction:column;gap:7px;}.option{background:var(--grey-50);padding:11px 14px;border-radius:var(--radius);cursor:pointer;transition:all 0.2s;border:2px solid var(--grey-200);display:flex;align-items:flex-start;gap:10px;}.option:hover{background:var(--grey-100);border-color:var(--grey-300);}.option input{width:16px;height:16px;cursor:pointer;accent-color:var(--gold);flex-shrink:0;margin-top:3px;pointer-events:none;}.option.selected{background:var(--gold-bg);border-color:var(--gold);}.option label{cursor:pointer;flex:1;user-select:none;font-size:0.88em;}.option-title{font-weight:600;margin-bottom:1px;}.option-desc{font-size:0.78em;color:var(--grey-500);}.riasec-q{background:var(--grey-50);border:2px solid var(--grey-200);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;}.riasec-q .q-text{font-size:0.88em;font-weight:600;color:var(--grey-900);margin-bottom:10px;}.riasec-q .q-scale{display:flex;align-items:center;gap:0;justify-content:space-between;}.riasec-q .q-scale label{font-size:0.75em;color:var(--grey-500);text-align:center;cursor:pointer;flex:1;padding:6px 2px;border-radius:6px;transition:all 0.15s;}.riasec-q .q-scale label:hover{background:var(--grey-100);}.riasec-q .q-scale input{display:none;}.riasec-q .q-scale label.checked{background:var(--gold-bg);color:var(--navy);font-weight:700;border:2px solid var(--gold);}.riasec-q .q-scale .scale-ends{display:flex;justify-content:space-between;font-size:0.7em;color:var(--grey-500);margin-top:4px;}.navigation{display:flex;justify-content:space-between;margin-top:30px;padding-top:18px;border-top:1px solid var(--grey-200);gap:10px;}.btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:0.9em;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;}.btn-primary{background:var(--gold);color:var(--navy);}.btn-primary:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:var(--shadow-md);}.btn-secondary{background:var(--grey-200);color:var(--grey-700);}.btn-secondary:hover{background:var(--grey-300);}.btn-success{background:var(--green);color:var(--white);}.btn-success:hover{opacity:0.9;}.btn svg{width:16px;height:16px;}.results{display:none;}.results.active{display:block;animation:fadeIn 0.4s ease;}.results-header{text-align:center;margin-bottom:24px;}.results-header h2{font-family:'DM Serif Display',serif;font-size:1.4em;color:var(--navy);margin-bottom:6px;}.radar-section{text-align:center;margin-bottom:28px;padding:24px;background:var(--grey-50);border-radius:var(--radius-lg);}.radar-section h3{font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;}.radar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;}.radar-legend-item{font-size:0.75em;padding:4px 10px;border-radius:12px;font-weight:600;}.profile-desc{background:var(--gold-bg);border-radius:var(--radius);padding:14px 18px;margin-top:14px;font-size:0.85em;color:var(--navy);text-align:left;}.result-card{background:var(--grey-50);padding:18px;border-radius:var(--radius);margin-bottom:12px;border-left:5px solid var(--grey-300);}.result-card.rank-1{border-left-color:var(--green);background:var(--green-light);}.result-card.rank-2{border-left-color:var(--gold);background:var(--gold-bg);}.result-rank{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:4px;color:var(--white);display:inline-block;margin-bottom:8px;}.result-card.rank-1 .result-rank{background:var(--green);}.result-card.rank-2 .result-rank{background:var(--gold);color:var(--navy);}.result-card .result-rank{background:var(--grey-500);}.result-title{font-family:'DM Serif Display',serif;font-size:1.1em;color:var(--navy);margin-bottom:2px;}.result-subtitle{font-size:0.78em;color:var(--grey-500);margin-bottom:8px;}.result-description{color:var(--grey-700);font-size:0.83em;margin-bottom:12px;}.result-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}.result-tag{font-size:0.72em;padding:3px 8px;border-radius:10px;font-weight:600;background:var(--blue-light);color:var(--blue);}.result-debouches{background:var(--white);padding:12px;border-radius:var(--radius);font-size:0.8em;color:var(--grey-700);}.result-debouches strong{display:block;margin-bottom:4px;color:var(--grey-900);font-size:0.85em;}.cta-box{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);border-radius:var(--radius-lg);padding:28px;text-align:center;margin-top:32px;color:var(--white);}.cta-box h3{font-family:'DM Serif Display',serif;color:var(--gold);font-size:1.15em;margin-bottom:8px;}.cta-box p{font-size:0.85em;opacity:0.8;margin-bottom:16px;}.cta-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}.contact-section{margin-top:32px;padding-top:24px;border-top:2px solid var(--gold);display:none;animation:fadeIn 0.35s ease;}.contact-section.active{display:block;}.footer-legal{font-size:0.7em;color:var(--grey-500);text-align:center;padding:14px 36px;border-top:1px solid var(--grey-200);}@media(max-width:768px){.content{padding:20px;}.header{padding:20px;}.riasec-q .q-scale{flex-wrap:wrap;}}</style>
 </head>
 <body>
 <div class="container">
     <div class="header">
         <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABwASwDASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAAAQACBQYHBAMI/8QAQxAAAQMDAwIEBAMGAgYLAAAAAQIDBAAFEQYSIQcxE0FRYRQiMnEIFYEWI0JSkaFysRclgpKzwSQnMzREYnSywtHh/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAECAwQF/8QAMxEAAQQBAwIEBAUDBQAAAAAAAQACAxEhBBIxQVETImFxgaHR8BQjMpGxBcHhJDNyovH/2gAMAwEAAhEDEQA/APmqjQoiusKUhThSFKqASRpUqQqgEkaVKjirCSQpUhRq2hIlIUsUQKcKsBACaBRA70cHmjQnSAHFHFECiKaE0DjijiiKVCE3FHHFOA70DQhNxzQxTx2pUITQODQKc0+lQheeKBFPIzQxSRSZSpxFCikqTaVHFCopJKhRxSqCFQQoUaVSQmm0KNCoKaFCnGhSTSoigKNAQiKIoCjirAUpVPaW0jfdUvhqxWx+UM/M6BtaT91nCR/Wp/pbcNHQpbn7XwVPPFYLD7iS4y2MdlIHnnzwf0rf7h1D07YbdDVHkpm/EDESJbUh1bn+FKeEj74rzdVrpIX+HHGSe/T7/ZdMUDXt3Ocqroj8O0ZHhyNY3IvK7mHAO1P2U6Rk/wCyB960K+dF9CXO3JjNWdNucQnCJEJZQ4PvnIX/ALQNQTetdfzxus/Tx1pk/Su4zEtEj/DxXodQ9VEDcrRlncT/ACouIz/7q4TNqXG3PAP/ACH1WojYOB8isq1r0Dv9n3v2B9q9RRzsADUgD/CThX6H9KyObDkwJK402O9HkIOFNPIKFD9DzX1NK6oXezgHWei7rao+cKlsESGU+5I/+6fqrUGibrY2pl+l2uXAdTuZLuFrUP8AygfOD9sV0s/qeohIErNwPUf4wo/DMfZa6vdfKIpwq3dVbBE01raXbbe0tmOhpp0IW5vxvQFcH05FVGveif4jA8DlcjhtJCVEUsVY9C6OuWsrm5FtvhNMsI8STKfOGmEeqj68HA9j6E03vbG0ucaAQAXGgq52pVeE2jQXxwgHU95Kt2z48W9HwufXG/ft96gdZ2Bel9SzrO7JbkmKpI8ZAKUrCkhQOD7KFZsna920XfOQQmWkC1CijWmXLpU/C6VNasExxcwJbffheGMNMrPBznOcKQoj0NUXTcOFPvMaJc5UiIw+sNB1hkOqSpRATlJUOMnnnPsaGaiORpc02AgsIIBUaD3pd60fqz0ue0FGgSm56rhEkuKZW4WfD8NwcgdznIB/oa8ekvTZ3Xq7gpU5UCLE2J8UNeJvcVztAyOwGSfcVA1cJi8fd5U/Cdu2VlZ6KVXy06Os1z6gq0uxep6FF1UZuSqCnCnklW4FPicJwng8k+YFTcjpfZEaxc0onV7jd8G0IS/bSlpaincEhYWecH0oOriaaN8XweO/CBG45WU0q1TSvSNdz1ZctM3i5O2+8Q0B8eFHDrDzJKQlaV7geSrsR/fIqiXqDaoGo3YTM6a9b47paekKjJS5lJIUUo34I44yoZ9qpmpjkcWtNkZQWOaLKhaVaNcOm7Tuq7Lp3Tl0fnz7iw3LK5EYMtMsLRvCiQokkDuMe3enW/Rekrhqj9mo+qbii6qeMVEh23JEVx4HG0fPvGSMAkc1P4uOr9L4PCNhWbU0iuiWwY0uRHWQpTLimiQO5SojP9q8Mc10DItQmUqeRTaKSITaVE0KgtSSoUaVQQqCbQxTqFQU02hTjTahNIU4UKIphCNGhS4AJJwPerCSNbh+FdMRq+aimSgw2Y8NtQfcwnwwVncdx7ZwMmsPBGcZGfSnhSglaQohKhhQzwr7jzqJ4fHiMd1acb9jg5fX18616Ktb62UT3rg4k4JhMFxP+8cA/oTUO1+IHSal4XDvCE/zeAg/2C6yfpT00j6ltkzUWqLh+V6ZhkhboISp4j6sKPCUjIGcEknAGat0LTPRvVMkWfT91uNvujh2R3nlObXVeQAcG1WfT5SfKvJOh0kZLTuNckdF1jUSuzgLX9JdQNLatV8ParmyuQsYMR9JbcUPTar6v0zXyTfbI5N6kXSzWeKkPPXR2NHZQNoGXCAPYAf0Arz1rpi46K1M/ariQH2SHGnmyQlxB+lxJ7jt9wQR5VGWu5zbZdWLlAkuMz2HPFbfScqSv1579z3rv0eibpy58LrDhi1jLMZAA4cLTvxL2iVA6iCY8gfCzYbHgup+lRbQELH3BA/QismHPFTuqdY3zVSo37Q3RycYwUGQsJSEbu+AkDk4H9Kgq7dOx7Iw1/I7LFxBNhOxxW6dKGvG6H6xbtwzcHfiEr2fUf3Sdo/3d2PuawsVZtBa0uei7k5JtpQ6y8Al+M7nY6B2PHII5wR6+dYa+B88VR8gg+9dFpA9rH27hVgYIHoasWi7WvVWsIEKc+tTLiwqU84vOxhsZWST2AQnHtxU7cdTaIlSlzhoqSmWs71MJuJRGKv8KRnGfIYplq1xb2Pzh64WMrl3KOYRVCfTGbjx8ABtpGw4OByokk/1yPmlcw7YyD8Pr9ENY0HLsfFbN03ntXK8att91vVhnwb8pTrMSFM8VbaNuwpCdo4DYR2/lrBbZZX7V1LgWaUP30a7Mx1Z/iw6nB/UYP6156G1BF0xqRm7uwpEpUZRUw23IDeCcj5ztO4YPYYqzXbqBZLprSHqd3TcpufHUhZQieAh1aPoUoeHnjA8+cCuRkM2nkeGNJaW+gyMd+y0LmPaLNEH14WmW2WjqFpfXmlJKwqdCuEh2GVckAurU2R9lhSfsquHpS8rT2uLBpMfI7Etz8u4JB7y3QhRSf8AAgJT/Wsx0/rpnT2vXdQ2m3PpjyA58RDekhW8rJUcKCRgBW0jIPam6L1y3YtVzdR3KA/cLpIU4oFMgNIT4n1ZG0kn054FYu0Uwa9rR5SLAx+oij1+PxViVlgnm/kp3S6fA/EeE/y3mQf+If8AnVn1orTVr62SNQ3y/lDkNxl/8uYhuLdK0tJ2jf8ATjse/tVEja3s7HUBzVibHNMhThkBj45OwPKyCrOzO3B4Hr5+VRPULUsHVd7cu0a3SIUt/HjhcgOoVtSEjaNoI7c8n9K3EEskzdwLW7KJxz81G9jWGsm/VbF0m1cdYdbbxeEsKjsKtgZZbUQVBtLiMZxxk5J/WsE1PxqG854/6Y//AMRVd2iNUzNIagZutvShxaUltxpZIS4g90kjt2Bz5ECrTe9XaGu1zdusjR1wNwdV4rrIuARHcX5lQAzye+MZrRkT9NOSxhLSABVYr3I/dSXCRmTm1LXTUM7S3U6xXW3Q1zXItghh+OkHKmfh/n5HbA5z5Y5qytxem3VK5LXbHJli1K/l75RsUtY5KtuShZ8ztIPnWW2fXsyLr13VFwhsTXHkraci52N+EpGzYnvgBIAA57V2WnVeltPXgXmwaeuIuLe5UdqZNSqOwogjICUhSsAnAJrKXTSgDYCHBoogir7G+ipj29eLVT1JaZFj1BcbXNWlyTEfU0taTkLIP1DPqCD+tRldVznybpcpU+c54sqU4p11ZGMqJ548q5a9Zm4NG7lc5q8IUKJNNNNIpHtQpUKRUpUqVKoITCFCjQrMqkDQo0KgphIU6m0RQEIjmtt0RGsnT7ppG1teLYzdb1c3i1bmHwChpIzg8g44SVE4zjAGMk1iQ4NbroZqB1O6XMaMclph36yuF6ItaSUrRk4zjywopI7jAIzXLrTTAT+m8+33ytYRZNc9FIaQ6g2vqhcxpfW+nrc2qalSYkuIkpW0sAkAE5IOAcEHGRgjmsQ1PaHLBqO52iQoLchSFsFY43AHhX6jB/Wtt0V0x/0dXI6t1vc4aIlsCltNxipZWsggEkgepwB3OM4xWJ6rvC9Q6lul3cRsVNkLe2ZztBPA/QYFGjc0yu8H9FfC/T4comaQ0b+f7LZL6y7cvwuWE2YKWzCkBU9tvkjatwKJA9FKSo+xB8qw+3xpMydHjW5C3JjziUMJb5UVk/LjHnnFfQHQTTetNPtOzpaodu09KAcei3EncsYxvSkfQccZURkdweK0+EnScWRJc0qrSrF7cSQhaC1ncfXYd2PYVzfjxpnPjaN2SbHr3WogMgDjhY3+Kd1s3XS8d5aXLkzAV8QodzlQxn7qCzVU6J6Qt+pb1Om38/6jtDHxUpGSPE74Scc7cJUTjvjHnTOrektYW68ybzqtAliSsAzo53MjySnGMoAHABA/WuvoVqa22a7XW0X9Yatd8j/CrdUcBCuQMnyBClDPkcV1Ntmh/KdZA5HvmlnQMvmFKxjrdZ/i/g1aGtP7NZ2eF4afF8P1xt25xzj9M+dVjrfo+3aYvdvm6eP+pLxH+JjoySGzxlIzztwpJGe2ceVWIfh7vJvHgi6wTaN3/ecq8XZ/gxjdj3xUJ141JAut7ttlspKrbYY/wqV/zL4BxnuAEpGfM5qdO+IztGmNiju5+HPW0Pa4MJkHssx8q6LbDfuM+NCiI3yZLqWWk+qlEAf3NeFXvpMxHiTbnqO4yPhIlpjkNyC0XNkl3KGiEjlRGVKx7V6U8nhRl/3fT5rFjdzqVj6t9OrRp/R9pvemHHJEcOmNMeLpcC1cgLHoN6VJwPUVWej9ls+pdWs2W9xJDqZSVqbeZklotbEFRyMHdnHtitU6ZNWbUXTu+aJh3tV0VsW62pyItgtbzlJ+YnOHBnI/mrOOhLTsXq5bWZCC280JKHEHulQbUCP6g15Ueof4E0bidzLN5BrkFdLoxvYQMFRPU62WmzazmWayxHo7MF3wVuPSS6XThJ3cgbcZPHNXfT+ntAX7qIvTFtt1xejJS5i4JueUuFCMkpSE/STxnPvVM6w5PVDUp7ky/wD4pqd6ERZFv6uxo01lbElhmQhxpYwpB8PsR5Gt5Cfwgl3Gw2+TzV3991DP9zbXVOu1r0NG1DqWwOW+fBlQG5CYsx25bm3HW0kpCklIxuI4GTzx51KNaV0enpI1rN+zXFThWG1RUXIgZ8Xw8hRR288Y9qofVIf9ZGpyfOe7/nWqW6ZHh/hnZcmW9q4MJfIVHdcW2lWZJwdyCDx3rGYujjieHHzFvU9Rnr1VMAc5wIGAVmV2Xo+TppMy0wJkK5tTm0OQ5E4u+MwUqJUk7RjkAE44yO+avGqNK6LsOgbDqZVlucgXQtj4cXMp8Pcgq+rYc9sdhVE1bcY2obdanbHaFQY9qgluWy1uW2wVPqwrerkhRUOTzk48q1rVsizNdFdCftHElyYJMdJEZ/wlN/ulZV2O7Azxx96c73M8P9WXEEXn25+KGAHdxgKj690FZ4ehbXrHS8iZ+XSygORJhClt7iRwoAZwoEH+oNWS19LLFq7p0zddNokQL4+0p5uM/M8VBKVqSUnIGAop4V5HGfOvDr/HnW2z6fh2x5oaNLaRFZZRgJcSnI3KySrKSVA+6vPmoA6ln6SsvTm62tf71uHKS40r6XmzJOUK9j/Y4PlWbHzzQMdG/JJr2AJo/smWsY8hwxX2QobpnZbXc9ZI0/qe3TC68tbeW5BZXHWhKlKCk4Oc7ceWPeqtLDVwuuyzQnWG33Etx4ynS8rJwAN2Bkk+3nX0zEtNo1hqCw9QdOrS26jeJzKuCr90pPzejiSQD/MMH0ziXSKNHYvUvUFyeEeBY45keMpsuBL6jsZ+UcqIUd2B/LW0GtEm+TNgCxnDrIqvXCl8JbTe/X0wrN1R6aWuwaDt16sDrkhbD3w1wcLm9Kl5KCUj+EBxJT+oqodKLXZr9q2NZr9FkOtzNwbeYk+F4JShSiSMHcDj2xWudJxZb1o/UGjG9QG7/EocfBchrYLe/AKhuJz8+1XHYmsr6TRX4HVe3xJaNkiO5JacSfJSWXAf7is4tQ8xTRPcdzbIOQa5Hqm5g3NcBgrs6x9OVaNnMzLWXJFgl48F1StxaXjOxSh3yOUnzH2rlv1s06NB2S5Wmzz0XS6vvRkhc4uJbU0pIJCdo3btwwDjHvVx6Ma1h3qyq0FrEB+FIb8GG44cfZonyIPKD5Hj0r3v9ja0LO6dW+5SEPRIt7kvB88AtqW2UqUPIjjP2qRqZGOEEt7m/wDYUf7gWn4bXAvbwfkbVX1FpOwdPoEBvVLUq76hmN+MYMeR4DEZGcfOsAqUc5HGOx8uTHPw9IXnSFzulqiTbVdraplS4Lkzxmn21uBJKFKG4EZP2471P/iahSGtdRJriVGPJhIQ2vy3IKgpP35B/WsjQhSidqSraNxwM4Hr7CujSgzwtmLzZzzj2rj0WUv5byysLZ7zpHRVs6Y2rV67VeHBPU2j4VNyA2FW/wDi8PkfJ6edUHUqdKP6ahTdOszIdxMtbMmJKlh8hsIBStOEjgnjPqMVq13nQ4X4dtLruNsaubO9oeA48toA5dwrKCDx6e9ZTribFvzsSfY7YuJboUCNFfbQklEdzKxt3Hvk9ieTzWGke55O4nDiLvGOnK0laGjFcBVOlSoV6a5kDQo0KgphKiPaminCkEK4dK9Gua31azbd6mojaS/KdT3S2CBge5JAH3z5Vomp+rkbSynLB01tsGLAiqLapi29/iqHBKR/Fz/ErJPpiuX8NJ2nWqxwtNrGFDuPrrFW/wDs0f4R/lXF4Y1E7myZDaodM9VuHGNgLeStcs/XnVUeSPzdEC6RFcOMrYDRKfMBSf8AmCK0awWTQE5pfUi1w3ERobDjz1vSgFLT6eSfD8ljyA+XkKrC+m2kEa0vT9s/No1ukBkuMB5JUX15+hIyPue5x2BqyWKfqzozfn03K2qVAkYS80sksSAOykODgKHP6HBFZajTx2Wac7X9hix27fFVHI7mTI/hVvXuu7xrW4uPXF9aIQUSxCQo+E0ny4/iV6qPf2qqhIAHyjj2rdGovSfXqytl97S92ePLZUG2yo+gOWzz6FP2qj6r6Y3mya0i6dibbk/NR4sVxobdyMkErB+jGOT2967dNqYWjwq2EDgiv8LJ8bz5rtWfolrq7PXdjSl1advdmngsll1PiqYTjk5PdseYPAHIx52/UqdJdF0oetdnVcb7OUtyMqUdyWEA9gsjgDIGB8x8zUdNnWfopYF262KZuOtZrYL7xGUsA8jI8kj+FHdR5PFRnVmW7e+jOhLzPWp2etZQ46r6lkoUFE/coBrzi0TTh7QRG4123YJuu38roB2MIJtw+ShneumtFyC4h+3tN5z4KYgKcemSc/3q3WK/2LrIy5ZNTQGLfqYNKVEnxx9ZAycZ547lBJBGcEEVgIq0dLXFN9R9MqQopP5g0nI9CcH+xr0Z9DEyMviG1wFghYMmcXU42CoS822TZ7tMts5ARKiOqZdA7bgfL2PcexqbRq8I0gvTqbJbRFWoOrey54qngMB0ndjI9MY9qluu6QnqtfgABlTROPXwkU1qDpW2aP07PvdtucqRdPiPEeizQ14Qbd25CCkgnBzgkdqsyNkije9tk0cd6vuFO0tc4A8KN0HrSRoyS9Kt1ugvzHUlvx5BcJSg4ykBKgO4BzjNScPqQ5F1W9qNnT1nTdXQdzgLwTuUCFKCd+NxBwT/APtdll0LFa1xqayy48u8C2Q1SYzUVfguSDlsoHY4JSvkY70y/aGjK1FpS3QWJdnlXo7HoM50PORD4m0KJABIUnJAIB4rFztI+Qlwy4ZPpV97qvSlY8RrcdCueV1CEi+i9S9I2Fy5OLD4fcS8dyhwFYK9p7d8dxXLp7X0qy6kn35Frt8m6y3XHS++XMt7/qSkBQGPc5PvU4tFk1THm6etn5yy7Z40h+A/NlJeQ4loZWko2jwgoAkBJwD3Ga5bToWPe+nEO42kvOakdfeKYu7IkMtrSlW0eSk70n7Zpf6ZrKkbV0OvHTrxj6ouQnym+qq+rdQftJdXLi5bokKU8orfVGK8OqP8RClHB48sVZUdTnUaYTp79nLKuzp/8OsvEE7t2Sd+c7uc5r31VouzWm/6Ot0KS7KbnufDznkryFuJfDTnh8cAHcB37Vz9SNO26wx3EwrI9EIllluSu8tyt6Ru7tJGU5ABye3bvVB2mmDI6NdM1VGu9pVIzc6/dRcvWaXLC/Z4en7RAhSH2n5AjeKFPbDkJUpSicfbt5V333qU9etMsWKXYbSmBGSBGDanQpkhJSkpO/kgE98586i+mtliX/U4hXBiRJZEWQ+GY69i3FIbKkpBwe5GO3nU1qHSlvjNaalC2XOyuXKd8K9bZ729wICkfvUkpSoA7iOR3HFU9umZIGOGRnnrn1vohpkLSQccLwj9SJa9Eo0xd7VCukFoBLLjy1ocbCTlPKT3T5Hjjjmo3UOr0XmxwbWbDbYjcBBbiusLd3tJKtyhyohWT3znvVt1toa22yzaikt2W72b8sdCIsqZJDjU8FzZhKSkEEj5gRngc1CuWzS+no1mj6hh3O4TblEamvPxZQZTFbcJ2hCSk+IoAZOSB5Coidpj542m7uh3rJ5rj6Ju8QeVxUZoHXFz0XKlLgJbfjSm9jsZ4nYo44WMdlD19OKZE1cmLpCRp5Nktyo0hSXHnyp0OrcT9KyQrGR5Dt7VLPaMjMXPWdhLrj93tLZlQXEnaH20YU4ko/m8NQV7EEV7RtI2tGtNIabmJkGVKbbVdSl3G1boK0tp4+UpRtz7mrc7TEl9Zwf2Fg/fVSBIBXw/dQWg9Xu6NmuzoVthypqklCXpCnMoSe4ASoDnjkipVHUdSNWOakTpu0fmqwcubntu4gpK9u7G4g4z/wA659e2WHaUwkRrIu3LddUnebw3OC0jjG1A+Q8g5P2q33DphbEa7ajW9yRK0+VvRpIDn72LIQwpYQtWOysBSTjkZFRI/Sn8x4y4Hr0HTBpU0SDytPBHzWS3KUzJnuSIkNqA2ogpYYWspQR/KVEnvz34qe1lri5attloi3dLS3LclafiBne9uwMrHbOEjt3r20/bLLD0j+0Woo8u4JelmFGhxn/ABUlAWta14JA5AAHfmuzRlmsGpdbyIsWHP/KxBekNxnpaEOeKhGdhdAxt3cbiO3JrZ74h5y29l5/nqoAd+kHlOtvU+4CxIs2orbb9QW1sANpnJIcQBwMLHPA4z396irtrJUqCu3Wq0W2zWt1SS+xDSrdIAOdrjqiVFPHYYFM17bYtrnRWItpVbCporWg3NE7fzgHcgYT2PHeqvRFp4HDxGNq8+nvQNJPkePKT9/ytEl9T1S9Ox7C/pizOWiPt8KOpb527c4O7fnPJ5z51B3nV/wAdpsWODZbbaoRkplOfCeIVOLAIG4rUScZqr0qG6OJmWjrfJ578pGZ7uShSpUK2KlChRoYqCmEhRFNFEUghW7QGt5ejBePg4keT+ZRTGV4pI2d8KGO/c8VU0jakD0GKVHyoYxrSXAZKCSRSc2pSFpWhSkrSQUqScEHyIPka+mtT9R5+lunuh5jsSPd/zSIPiky1ElwpbQd2fUknOQa+YxXo4864222464tDYIQlSiQgHnAHl+lZajSt1BaX8D6K45TGDXVbOnqZ0/lupfuXTtlEgEK3MeFjI/RP+VcV463XNzUV1udmt0WMZUZuIyuQPEdYSgqO4EYBJKycduB3xWRCiKbf6dBdkX7klB1D+695cl+bLdlS3nH5Dyytx1xW5S1HuSfM1sGu8D8O+gv/AFB/ydrGRXq5IeWw2wt5xTLZJQ2VEpST3IHYZreWDxCwg1tN/IhQ1+0H1TU132C6O2W+W+6R0IcehPofQhedqik5wceVRwOKcDmuggOBBUjGQpvWmoXtVamnXqUw1HdlKSfCbJKUBKQkDJ5PA71I2zW8qDZ7fbzabLLTby4qM9Mil1bZWrcSMqx39R5VU6NZmCMtDCMDhUHkEm1OM6ouaZt6mOvB+XdmFsSnnPqIWpJJGMYPyjHkB5Urjqa4T3LS+8tKZ9tQltmagEPKCTlG9WfmKewOM475qDFKjwY7uvvhLceLVuuWvblMiTmm4VphSJ6C3NmQ4gbekpPKgpWcAE99oGfOo+Fqy6wYVpjwHxFNscfdjvNDDgL2AvJ7EYHHFQQpUhp4gKDcf4r+MJ73c2ptOpJoTYBtZP5IoqjEpOVEu+Kd/PPzfbivbUepxe23/EsVjiSHnfGclRI6kOqOSTklRGCTzxVezSp+BHYdWR/6je6qUnpy9SrBcFzYIR46mHY/zg8JcQUkjBHIB4965Y819m4R5qnFPPsOIcSp5RXkpIIzk5xkVzUqvY2yayVNnhWGfrC4z4l4izgy/HuUn4xSFhR+HeyTva5+XgkY5BFdNr1zPhQYUZ+BabiqAMQn50UOuRhnICTkZAPICsgVVKANZnTxEbduPsKt7ru1N2vU1zt+qUaiQ/410S8p9Tjw3BxSs7gocZBBIIpzGqbi3rFOp1Fp25CSZXzpOwr54wDnA7Yz5CoPNDNUYYzkjpXw7IDiFN33UDd1abQixWW3LQ54hdgsKbWv2USo8edSkHqJfIOp7tfIyo6X7okpksbT4K8pwPlznI7g58z61TjSzUHTxFu0iwnvcDYKn9O6ol2SDIgGLBuNsfWHXIc9nxW/EAwFjBBSrHGQeRXtC1lNi6kevKYVrLjsdcVUURtkfwlJ2FOxJH8PHfPrmq15ZoUzBGSSRzylvcKzwpS/3du7LZU1aLXbA2CCIDKmwvPmrKjnGOKiaNCqa0MG0KCSTZSpZpUqRQEKFGhWZVIUM0aFQmEKIoUhSCafSFAUaoJI0aaKIqwkiKVKkK0BU0j9qNCiDVoCIpJpUM0Jpw96OaHl60h25poR8zRGKGRQ8zihFJ2aQ7U3nFEdqEUjRzim5o0IpEHNClmhQhGmk0RQzQhLyogUM+lIedCEqBPpSzQJpISFClQpWpSpUqVQSmAhR8qVCpTCFCjQ8qgphChRoVCa/9k=" alt="CADP">
         <h1>Quelle formation est faite pour vous ?</h1>
-        <p>4 etapes, 3 minutes — decouvrez votre profil et la formation ideale</p>
+        <p>4 étapes, 3 minutes — découvrez votre profil et la formation idéale</p>
         <div class="step-indicator" id="stepIndicator">
             <span class="active">1. Parcours</span><span>|</span>
-            <span>2. Interets</span><span>|</span>
-            <span>3. Preferences</span><span>|</span>
+            <span>2. Intérêts</span><span>|</span>
+            <span>3. Préférences</span><span>|</span>
             <span>4. Projet</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -116,14 +27,14 @@
         <!-- ETAPE 1: PARCOURS -->
         <div id="section1" class="section active">
             <h2 class="section-title">Votre parcours</h2>
-            <p class="section-description">Quelques informations pour adapter nos recommandations a votre profil.</p>
+            <p class="section-description">Quelques informations pour adapter nos recommandations à votre profil.</p>
             <div class="form-row">
                 <div class="question">
-                    <div class="question-title">Quel est votre dernier diplome obtenu (ou en cours) ?</div>
+                    <div class="question-title">Quel est votre dernier diplôme obtenu (ou en cours) ?</div>
                     <div class="options">
-                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="aucun"><label>Aucun diplome / Brevet</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="aucun"><label>Aucun diplôme / Brevet</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="cap"><label>CAP / BEP</label></div>
-                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac"><label>Baccalaureat (general, techno ou pro)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac"><label>Baccalauréat (général, techno ou pro)</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac2"><label>Bac+2 (BTS, DUT, L2...)</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="niveau" value="bac3plus"><label>Bac+3 ou plus</label></div>
                     </div>
@@ -131,58 +42,64 @@
                 <div class="question">
                     <div class="question-title">Quelle est votre situation actuelle ?</div>
                     <div class="options">
-                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="lyceen"><label>Lyceen(ne) / Etudiant(e)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="lyceen"><label>Lycéen(ne) / Étudiant(e)</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="demandeur"><label>Demandeur(se) d'emploi</label></div>
-                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="salarie"><label>Salarie(e) en reconversion</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="salarie"><label>Salarié(e) en reconversion</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="situation" value="autre"><label>Autre situation</label></div>
+                    </div>
+                    <div id="autreBlock" style="display:none;margin-top:8px;animation:fadeIn 0.3s ease;">
+                        <div class="form-group"><label>Précisez votre situation :</label><input type="text" id="autreSituation" placeholder="Ex : en service civique, intérimaire..."></div>
                     </div>
                 </div>
             </div>
             <div class="navigation"><div></div>
-                <button class="btn btn-primary" onclick="next()">Suivant — vos interets <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+                <button class="btn btn-primary" onclick="next()">Suivant — vos intérêts <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
             </div>
         </div>
 
         <!-- ETAPE 2: RIASEC -->
         <div id="section2" class="section">
-            <h2 class="section-title">Vos centres d'interet</h2>
-            <p class="section-description">Pour chaque affirmation, indiquez dans quelle mesure elle vous correspond. Repondez spontanement, il n'y a pas de bonne ou mauvaise reponse.</p>
+            <h2 class="section-title">Vos centres d'intérêt</h2>
+            <p class="section-description">Pour chaque affirmation, indiquez dans quelle mesure elle vous correspond. Répondez spontanément, il n'y a pas de bonne ou mauvaise réponse.</p>
             <div id="riasecQuestions"></div>
             <div class="navigation">
                 <button class="btn btn-secondary" onclick="prev()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg> Retour</button>
-                <button class="btn btn-primary" onclick="next()">Suivant — vos preferences <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+                <button class="btn btn-primary" onclick="next()">Suivant — vos préférences <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
             </div>
         </div>
 
         <!-- ETAPE 3: PREFERENCES -->
         <div id="section3" class="section">
-            <h2 class="section-title">Vos preferences</h2>
+            <h2 class="section-title">Vos préférences</h2>
             <p class="section-description">Dans quel univers aimeriez-vous travailler ? Cochez tout ce qui vous attire.</p>
             <div class="question">
-                <div class="question-title">Secteurs d'activite qui vous attirent <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(plusieurs choix possibles)</span></div>
+                <div class="question-title">Secteurs d'activité qui vous attirent <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(plusieurs choix possibles)</span></div>
                 <div class="options">
                     <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="commerce"><label><div class="option-title">Commerce et vente</div><div class="option-desc">Magasins, grandes surfaces, e-commerce</div></label></div>
                     <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="banque"><label><div class="option-title">Banque et assurance</div><div class="option-desc">Agences, courtage, conseil financier</div></label></div>
                     <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="pme"><label><div class="option-title">PME et gestion d'entreprise</div><div class="option-desc">Administration, comptabilite, polyvalence</div></label></div>
-                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="securite"><label><div class="option-title">Securite et prevention</div><div class="option-desc">Surete, protection, gestion des risques</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="securite"><label><div class="option-title">Sécurité et prévention</div><div class="option-desc">Sûreté, protection, gestion des risques</div></label></div>
                     <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="rh"><label><div class="option-title">Ressources humaines</div><div class="option-desc">Recrutement, formation, accompagnement</div></label></div>
-                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="aide"><label><div class="option-title">Aide a la personne</div><div class="option-desc">Domicile, enfants, personnes agees</div></label></div>
-                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="industrie"><label><div class="option-title">Industrie et qualite</div><div class="option-desc">Production, qualite, environnement, QHSE</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="aide"><label><div class="option-title">Aide à la personne</div><div class="option-desc">Domicile, enfants, personnes âgées</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="industrie"><label><div class="option-title">Industrie et qualité</div><div class="option-desc">Production, qualité, environnement, QHSE</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="btp"><label><div class="option-title">BTP et Construction</div><div class="option-desc">Bâtiment, travaux publics, immobilier</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="hotellerie"><label><div class="option-title">Hôtellerie et Restauration</div><div class="option-desc">Hôtels, restaurants, tourisme, événementiel</div></label></div>
+                    <div class="option" onclick="multi(this)"><input type="checkbox" name="secteur" value="transport"><label><div class="option-title">Transport et Logistique</div><div class="option-desc">Transport routier, logistique, supply chain</div></label></div>
                 </div>
             </div>
             <div class="question">
-                <div class="question-title">Comment evaluez-vous vos competences ? <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(auto-evaluation)</span></div>
+                <div class="question-title">Comment évaluez-vous vos compétences ? <span style="font-weight:400;font-size:0.85em;color:var(--grey-500);">(auto-évaluation)</span></div>
                 <div class="form-row">
-                    <div class="form-group"><label>Aisance a l'oral</label>
-                        <select name="comp_oral" id="compOral"><option value="2">Plutot timide</option><option value="3" selected>Correct</option><option value="4">A l'aise</option><option value="5">Tres a l'aise</option></select></div>
+                    <div class="form-group"><label>Aisance à l'oral</label>
+                        <select name="comp_oral" id="compOral"><option value="2">Plutôt timide</option><option value="3" selected>Correct</option><option value="4">À l'aise</option><option value="5">Très à l'aise</option></select></div>
                     <div class="form-group"><label>Aisance avec les chiffres</label>
-                        <select name="comp_chiffres" id="compChiffres"><option value="2">Plutot difficile</option><option value="3" selected>Correct</option><option value="4">A l'aise</option><option value="5">Tres a l'aise</option></select></div>
+                        <select name="comp_chiffres" id="compChiffres"><option value="2">Plutôt difficile</option><option value="3" selected>Correct</option><option value="4">À l'aise</option><option value="5">Très à l'aise</option></select></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group"><label>Sens de l'organisation</label>
-                        <select name="comp_orga" id="compOrga"><option value="2">A ameliorer</option><option value="3" selected>Correct</option><option value="4">Bien organise(e)</option><option value="5">Tres methodique</option></select></div>
-                    <div class="form-group"><label>Ecoute et empathie</label>
-                        <select name="comp_ecoute" id="compEcoute"><option value="2">Plutot reserve(e)</option><option value="3" selected>Correct</option><option value="4">Attentif(ve)</option><option value="5">Tres a l'ecoute</option></select></div>
+                        <select name="comp_orga" id="compOrga"><option value="2">À améliorer</option><option value="3" selected>Correct</option><option value="4">Bien organisé(e)</option><option value="5">Très méthodique</option></select></div>
+                    <div class="form-group"><label>Écoute et empathie</label>
+                        <select name="comp_ecoute" id="compEcoute"><option value="2">Plutôt réservé(e)</option><option value="3" selected>Correct</option><option value="4">Attentif(ve)</option><option value="5">Très à l'écoute</option></select></div>
                 </div>
             </div>
             <div class="navigation">
@@ -194,10 +111,10 @@
         <!-- ETAPE 4: PROJET -->
         <div id="section4" class="section">
             <h2 class="section-title">Votre projet</h2>
-            <p class="section-description">Derniere etape avant vos resultats personnalises.</p>
+            <p class="section-description">Dernière étape avant vos résultats personnalisés.</p>
             <div class="form-row">
                 <div class="question">
-                    <div class="question-title">Quelle duree de formation preferez-vous ?</div>
+                    <div class="question-title">Quelle durée de formation préférez-vous ?</div>
                     <div class="options">
                         <div class="option" onclick="sel(this)"><input type="radio" name="duree" value="12"><label>12 mois (Titre pro ou Bachelor)</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="duree" value="24"><label>24 mois (BTS)</label></div>
@@ -208,23 +125,24 @@
                     <div class="question-title">Qu'est-ce qui compte le plus pour vous ?</div>
                     <div class="options">
                         <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="emploi"><label>Trouver un emploi rapidement</label></div>
-                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="passion"><label>Exercer un metier qui me plait</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="passion"><label>Exercer un métier qui me plaît</label></div>
                         <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="salaire"><label>Avoir un bon salaire</label></div>
-                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="polyvalence"><label>Etre polyvalent(e)</label></div>
+                        <div class="option" onclick="sel(this)"><input type="radio" name="priorite" value="polyvalence"><label>Être polyvalent(e)</label></div>
                     </div>
                 </div>
             </div>
             <div class="question">
-                <div class="question-title">Avez-vous le permis de conduire ?</div>
-                <div class="options" style="flex-direction:row;gap:10px;">
-                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="oui"><label>Oui</label></div>
-                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="non"><label>Non</label></div>
-                    <div class="option" onclick="sel(this)" style="flex:1;"><input type="radio" name="permis" value="encours"><label>En cours</label></div>
+                <div class="question-title">Permis de conduire et véhicule ?</div>
+                <div class="options">
+                    <div class="option" onclick="sel(this)"><input type="radio" name="permis" value="permis_vehicule"><label>Oui, permis et véhicule</label></div>
+                    <div class="option" onclick="sel(this)"><input type="radio" name="permis" value="permis_seul"><label>Permis, mais pas de véhicule</label></div>
+                    <div class="option" onclick="sel(this)"><input type="radio" name="permis" value="encours"><label>Permis en cours</label></div>
+                    <div class="option" onclick="sel(this)"><input type="radio" name="permis" value="non"><label>Non</label></div>
                 </div>
             </div>
             <div class="navigation">
                 <button class="btn btn-secondary" onclick="prev()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg> Retour</button>
-                <button class="btn btn-success" onclick="calculate()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Voir mes resultats</button>
+                <button class="btn btn-success" onclick="calculate()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Voir mes résultats</button>
             </div>
         </div>
 
@@ -232,7 +150,7 @@
         <div id="results" class="results">
             <div class="results-header">
                 <h2>Votre bilan d'orientation</h2>
-                <p>Decouvrez votre profil de personnalite et les formations qui vous correspondent</p>
+                <p>Découvrez votre profil de personnalité et les formations qui vous correspondent</p>
             </div>
             <div class="radar-section">
                 <h3>Votre profil RIASEC</h3>
@@ -240,22 +158,22 @@
                 <div class="radar-legend" id="radarLegend"></div>
                 <div class="profile-desc" id="profileDesc"></div>
             </div>
-            <h3 style="font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;">Formations recommandees pour votre profil</h3>
+            <h3 style="font-family:'DM Serif Display',serif;color:var(--navy);font-size:1.1em;margin-bottom:14px;">Formations recommandées pour votre profil</h3>
             <div id="resultsContainer"></div>
 
             <div class="cta-box">
                 <h3>Envie d'en savoir plus ?</h3>
-                <p>Recevez un bilan detaille par email, prenez rendez-vous ou inscrivez-vous a notre prochaine journee portes ouvertes.</p>
+                <p>Recevez un bilan détaillé par email, prenez rendez-vous ou inscrivez-vous à notre prochaine journée portes ouvertes.</p>
                 <div class="cta-buttons">
-                    <button class="btn btn-primary" onclick="showContact()">Je souhaite etre contacte(e)</button>
-                    <button class="btn btn-secondary" onclick="exportPDF()" style="background:var(--white);color:var(--navy);">Telecharger mon bilan PDF</button>
+                    <button class="btn btn-primary" onclick="showContact()">Je souhaite être contacté(e)</button>
+                    <button class="btn btn-secondary" onclick="exportPDF()" style="background:var(--white);color:var(--navy);">Télécharger mon bilan PDF</button>
                     <button class="btn btn-secondary" onclick="restart()" style="background:rgba(255,255,255,0.15);color:var(--white);">Recommencer</button>
                 </div>
             </div>
 
             <div id="contactSection" class="contact-section">
-                <h2 class="section-title">Vos coordonnees</h2>
-                <p class="section-description">Pour recevoir votre bilan complet et etre accompagne(e) dans votre orientation.</p>
+                <h2 class="section-title">Vos coordonnées</h2>
+                <p class="section-description">Pour recevoir votre bilan complet et être accompagné(e) dans votre orientation.</p>
                 <div class="form-row">
                     <div class="form-group"><label>Prenom <span class="required">*</span></label><input type="text" id="prenom" placeholder="Votre prenom"></div>
                     <div class="form-group"><label>Nom <span class="required">*</span></label><input type="text" id="nom" placeholder="Votre nom"></div>
@@ -275,433 +193,12 @@
             </div>
         </div>
     </div>
-    <div class="footer-legal">(c) CADP 2026 — Campus Alternance Drome Provence — UFA du CFA IFIR Lyon<br>2 bd Frederic Mistral, 26700 Pierrelatte</div>
+    <div class="footer-legal">(c) CADP 2026 — Campus Alternance Drôme Provence — UFA du CFA IFIR Lyon<br>2 bd Frederic Mistral, 26700 Pierrelatte</div>
 </div>
 
 <script>
-// ===== CONFIGURATION =====
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_2OXPJpqF30VUr8nBdy3k-oiAgcLX1YbDxMOD8VbZ4iKFTtzsAGKEs1K7actvRktKrw/exec';
-
-let cur = 1;
-const total = 4;
-const riasec = {R:0,I:0,A:0,S:0,E:0,C:0};
-
-// ===== RIASEC QUESTIONS =====
-const riasecQs = [
-    {dim:'R',text:"J'aime reparer des choses, bricoler, travailler avec mes mains"},
-    {dim:'R',text:"Je prefere les activites physiques et concretes plutot que la theorie"},
-    {dim:'I',text:"J'aime comprendre comment les choses fonctionnent, analyser des problemes"},
-    {dim:'I',text:"Je suis curieux(se), j'aime apprendre et faire des recherches"},
-    {dim:'A',text:"J'aime creer, imaginer, innover et m'exprimer"},
-    {dim:'A',text:"Je suis sensible a l'esthetique, au design, a la communication visuelle"},
-    {dim:'S',text:"J'aime aider les autres, ecouter, accompagner les personnes"},
-    {dim:'S',text:"Je me sens a l'aise pour travailler en equipe et collaborer"},
-    {dim:'E',text:"J'aime convaincre, negocier, prendre des initiatives"},
-    {dim:'E',text:"Je me vois bien diriger un projet ou manager une equipe"},
-    {dim:'C',text:"J'aime classer, organiser, suivre des procedures precises"},
-    {dim:'C',text:"Je suis rigoureux(se) et j'apprecie le travail bien structure"}
-];
-
-// Generate RIASEC questions
-(function(){
-    var container = document.getElementById('riasecQuestions');
-    riasecQs.forEach(function(q, i){
-        var html = '<div class="riasec-q" data-dim="'+q.dim+'" data-idx="'+i+'">';
-        html += '<div class="q-text">'+q.text+'</div>';
-        html += '<div class="q-scale">';
-        var labels = ['Pas du tout','Peu','Moyennement','Assez bien','Tout a fait'];
-        for (var v=1; v<=5; v++) {
-            html += '<label onclick="scoreRiasec(this,'+i+',\''+q.dim+'\','+v+')" data-val="'+v+'">'+labels[v-1]+'</label>';
-        }
-        html += '</div></div>';
-        container.innerHTML += html;
-    });
-})();
-
-function scoreRiasec(el, idx, dim, val) {
-    var parent = el.closest('.q-scale');
-    parent.querySelectorAll('label').forEach(function(l){ l.classList.remove('checked'); });
-    el.classList.add('checked');
-    el.closest('.riasec-q').dataset.score = val;
-}
-
-// ===== FORMATIONS =====
-const formations = {
-    gpme:{name:"BTS GPME",full:"Gestion de la PME",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
-        desc:"Formation polyvalente : bras droit du dirigeant. Gestion, administration, RH, commercial.",
-        debouches:["Assistant(e) de gestion","Office manager","Collaborateur de dirigeant","Assistant(e) RH"],
-        tags:["Polyvalent","PME","Administratif"],prereq:["bac","bac2","bac3plus"],
-        riasec:{C:5,E:2,S:2},p:0},
-    ndrc:{name:"BTS NDRC",full:"Negociation et Digitalisation de la Relation Client",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
-        desc:"Formation commerciale complete : prospection, negociation, relation client, digital.",
-        debouches:["Commercial(e) terrain","Charge(e) de clientele","Technico-commercial","Responsable secteur"],
-        tags:["Commercial","Negociation","Digital"],prereq:["bac","bac2","bac3plus"],
-        riasec:{E:5,S:3,C:2},p:0},
-    mco:{name:"BTS MCO",full:"Management Commercial Operationnel",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
-        desc:"Formation au management de point de vente : equipe, animation commerciale, resultats.",
-        debouches:["Manager de rayon","Responsable adjoint","Chef de secteur","Directeur de magasin"],
-        tags:["Management","Commerce","Equipe"],prereq:["bac","bac2","bac3plus"],
-        riasec:{E:4,S:4,C:2},p:0},
-    cg:{name:"BTS CG",full:"Comptabilite et Gestion",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
-        desc:"Formation comptable : saisie, declarations fiscales, controle de gestion, outils numeriques.",
-        debouches:["Comptable","Collaborateur d'expert-comptable","Gestionnaire de paie","Controleur de gestion junior"],
-        tags:["Comptabilite","Chiffres","Rigueur"],prereq:["bac","bac2","bac3plus"],
-        riasec:{C:5,I:3,R:1},p:0},
-    mos:{name:"BTS MOS",full:"Management Operationnel de la Securite",niv:"Bac+2",duree:"24 mois",rythme:"2j campus / 3j entreprise",
-        desc:"Formation management securite et surete : equipes, risques, conformite reglementaire.",
-        debouches:["Chef de site securite","Responsable surete","Manager operationnel","Adjoint de direction securite"],
-        tags:["Securite","Management","Prevention"],prereq:["bac","bac2","bac3plus"],
-        riasec:{E:3,C:3,S:3},p:0},
-    advf:{name:"TP ADVF",full:"Assistant(e) De Vie aux Familles",niv:"Niveau 3 (CAP)",duree:"12 mois",rythme:"Variable",
-        desc:"Formation aide a domicile : accompagnement personnes fragiles, garde d'enfants, entretien.",
-        debouches:["Auxiliaire de vie","Aide a domicile","Garde d'enfants","Agent en EHPAD"],
-        tags:["Social","Aide","Domicile"],prereq:["aucun","cap","bac","bac2","bac3plus"],
-        riasec:{S:5,R:2,C:1},p:0},
-    amum:{name:"TP AMUM",full:"Assistant Manager d'Unite Marchande",niv:"Niveau 4 (Bac)",duree:"12 mois",rythme:"Variable",
-        desc:"Formation adjoint de responsable en commerce : rayon, stocks, equipe, indicateurs.",
-        debouches:["Adjoint de responsable","Chef de rayon","Responsable de stock","Manager junior"],
-        tags:["Commerce","Stocks","Equipe"],prereq:["aucun","cap","bac","bac2","bac3plus"],
-        riasec:{E:3,C:3,S:2},p:0},
-    bachelor_qhse:{name:"Bachelor QHSE",full:"Qualite Hygiene Securite Environnement",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
-        desc:"Formation responsable prevention et conformite : systeme qualite, audits, QHSE.",
-        debouches:["Responsable QHSE","Animateur securite","Auditeur qualite","Charge de prevention"],
-        tags:["Qualite","Securite","Environnement"],prereq:["bac2","bac3plus"],
-        riasec:{C:4,I:3,R:2},p:0},
-    bachelor_banque:{name:"Bachelor Banque Assurance",full:"Charge(e) de Clientele Banque Assurance",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
-        desc:"Formation conseiller expert en produits financiers et assurances. Gestion de portefeuille.",
-        debouches:["Charge(e) de clientele","Conseiller bancaire","Gestionnaire de patrimoine","Courtier"],
-        tags:["Banque","Assurance","Conseil"],prereq:["bac2","bac3plus"],
-        riasec:{E:4,C:3,S:2},p:0},
-    bachelor_rh:{name:"Bachelor CDRH",full:"Charge(e) de Developpement des Ressources Humaines",niv:"Bac+3",duree:"12 mois",rythme:"Variable",
-        desc:"Formation RH operationnel : recrutement, formation, GPEC, marque employeur, droit social.",
-        debouches:["Charge(e) de recrutement","Gestionnaire RH","Charge(e) de formation","Assistant(e) DRH"],
-        tags:["RH","Recrutement","Formation"],prereq:["bac2","bac3plus"],
-        riasec:{S:4,E:3,C:2},p:0}
-};
-
-// ===== RIASEC DESCRIPTIONS =====
-const riasecDesc = {
-    R:"Realiste — Vous aimez les activites concretes, manuelles et techniques.",
-    I:"Investigateur — Vous aimez analyser, comprendre et resoudre des problemes.",
-    A:"Artistique — Vous aimez creer, innover et vous exprimer.",
-    S:"Social — Vous aimez aider, accompagner et travailler avec les autres.",
-    E:"Entreprenant — Vous aimez convaincre, diriger et prendre des initiatives.",
-    C:"Conventionnel — Vous aimez organiser, structurer et suivre des methodes."
-};
-const riasecColors = {R:'#E53935',I:'#1E88E5',A:'#8E24AA',S:'#43A047',E:'#FB8C00',C:'#5D4037'};
-
-// ===== NAVIGATION =====
-const stepIdx = [0,2,4,6];
-function updateUI(){
-    document.getElementById('progressFill').style.width=(cur/total*100)+'%';
-    var spans=document.querySelectorAll('#stepIndicator span');
-    spans.forEach(function(s){s.classList.remove('active');});
-    if(cur<=4) spans[stepIdx[cur-1]].classList.add('active');
-}
-function next(){if(cur<total){document.getElementById('section'+cur).classList.remove('active');cur++;document.getElementById('section'+cur).classList.add('active');updateUI();window.scrollTo(0,0);}}
-function prev(){if(cur>1){document.getElementById('section'+cur).classList.remove('active');cur--;document.getElementById('section'+cur).classList.add('active');updateUI();window.scrollTo(0,0);}}
-function sel(el){var inp=el.querySelector('input'),name=inp.name;document.querySelectorAll('input[name="'+name+'"]').forEach(function(o){o.closest('.option').classList.remove('selected');});inp.checked=true;el.classList.add('selected');}
-function multi(el){var inp=el.querySelector('input');inp.checked=!inp.checked;el.classList.toggle('selected',inp.checked);}
-function showContact(){document.getElementById('contactSection').classList.add('active');document.getElementById('contactSection').scrollIntoView({behavior:'smooth'});}
-
-// ===== CALCULATE =====
-function calculate(){
-    // Compute RIASEC scores
-    Object.keys(riasec).forEach(function(k){riasec[k]=0;});
-    document.querySelectorAll('.riasec-q').forEach(function(q){
-        var dim=q.dataset.dim;
-        var score=parseInt(q.dataset.score)||0;
-        riasec[dim]+=score;
-    });
-
-    // Reset formation points
-    Object.keys(formations).forEach(function(k){formations[k].p=0;});
-
-    // Niveau eligibility
-    var nivInp=document.querySelector('input[name="niveau"]:checked');
-    var niv=nivInp?nivInp.value:'bac';
-    Object.keys(formations).forEach(function(k){
-        var f=formations[k];
-        if(f.prereq&&!f.prereq.includes(niv)) f.p-=100;
-        // RIASEC matching
-        if(f.riasec){Object.keys(f.riasec).forEach(function(dim){f.p+=riasec[dim]*f.riasec[dim];});}
-    });
-
-    // Sector bonus
-    var sectMap={commerce:['mco','ndrc','amum'],banque:['bachelor_banque','ndrc'],pme:['gpme','cg','bachelor_rh'],securite:['mos','bachelor_qhse'],rh:['bachelor_rh','gpme'],aide:['advf'],industrie:['bachelor_qhse','mos']};
-    document.querySelectorAll('input[name="secteur"]:checked').forEach(function(inp){
-        var s=inp.value;if(sectMap[s])sectMap[s].forEach(function(f){if(formations[f])formations[f].p+=20;});
-    });
-
-    // Competences
-    var oral=parseInt(document.getElementById('compOral').value);
-    var chiffres=parseInt(document.getElementById('compChiffres').value);
-    var orga=parseInt(document.getElementById('compOrga').value);
-    var ecoute=parseInt(document.getElementById('compEcoute').value);
-    if(oral>=4){formations.ndrc.p+=15;formations.mco.p+=10;formations.bachelor_banque.p+=10;}
-    if(chiffres>=4){formations.cg.p+=20;formations.gpme.p+=10;formations.bachelor_qhse.p+=5;}
-    if(orga>=4){formations.gpme.p+=15;formations.cg.p+=10;formations.mos.p+=10;}
-    if(ecoute>=4){formations.advf.p+=20;formations.bachelor_rh.p+=15;formations.mco.p+=5;}
-
-    // Duration preference
-    var dureeInp=document.querySelector('input[name="duree"]:checked');
-    if(dureeInp&&dureeInp.value==='12'){Object.keys(formations).forEach(function(k){if(formations[k].duree==='12 mois')formations[k].p+=10;});}
-    if(dureeInp&&dureeInp.value==='24'){Object.keys(formations).forEach(function(k){if(formations[k].duree==='24 mois')formations[k].p+=10;});}
-
-    // Priority
-    var prioInp=document.querySelector('input[name="priorite"]:checked');
-    if(prioInp){
-        if(prioInp.value==='emploi'){formations.ndrc.p+=8;formations.advf.p+=8;formations.mos.p+=8;}
-        if(prioInp.value==='salaire'){formations.bachelor_banque.p+=10;formations.ndrc.p+=8;formations.cg.p+=5;}
-        if(prioInp.value==='polyvalence'){formations.gpme.p+=12;formations.mco.p+=8;}
-        if(prioInp.value==='passion'){/* no bonus, RIASEC drives it */}
-    }
-
-    displayResults();
-}
-
-function displayResults(){
-    var sorted=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;});
-    var container=document.getElementById('resultsContainer');
-    container.innerHTML='';
-
-    sorted.slice(0,3).forEach(function(entry,i){
-        var key=entry[0],d=entry[1];
-        var rc=i<2?'rank-'+(i+1):'';
-        var rt=i===0?'Meilleure correspondance':i===1?'Tres adapte':'Adapte';
-        var tagsHtml=d.tags.map(function(t){return '<span class="result-tag">'+t+'</span>';}).join('');
-        var debHtml=d.debouches.map(function(db){return db;}).join(' — ');
-        container.innerHTML+='<div class="result-card '+rc+'"><span class="result-rank">'+rt+'</span>'+
-            '<h3 class="result-title">'+d.name+'</h3><p class="result-subtitle">'+d.full+' — '+d.niv+' — '+d.duree+' — '+d.rythme+'</p>'+
-            '<div class="result-tags">'+tagsHtml+'</div>'+
-            '<p class="result-description">'+d.desc+'</p>'+
-            '<div class="result-debouches"><strong>Debouches :</strong>'+debHtml+'</div></div>';
-    });
-
-    drawRadar();
-    document.getElementById('section'+cur).classList.remove('active');
-    document.getElementById('results').classList.add('active');
-    document.querySelectorAll('#stepIndicator span').forEach(function(s){s.classList.remove('active');});
-    document.getElementById('progressFill').style.width='100%';
-    window.scrollTo(0,0);
-}
-
-// ===== RADAR CHART =====
-function drawRadar(){
-    var canvas=document.getElementById('radarChart');
-    var ctx=canvas.getContext('2d');
-    var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=110;
-    ctx.clearRect(0,0,W,H);
-
-    var dims=['R','I','A','S','E','C'];
-    var labels=['Realiste','Investigateur','Artistique','Social','Entreprenant','Conventionnel'];
-    var maxVal=10;
-    var angles=dims.map(function(_,i){return -Math.PI/2+i*2*Math.PI/6;});
-
-    // Grid
-    [0.2,0.4,0.6,0.8,1.0].forEach(function(pct){
-        ctx.beginPath();
-        for(var i=0;i<6;i++){
-            var x=cx+Math.cos(angles[i])*R*pct;
-            var y=cy+Math.sin(angles[i])*R*pct;
-            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-        }
-        ctx.closePath();ctx.strokeStyle='#E8E6E3';ctx.lineWidth=1;ctx.stroke();
-    });
-
-    // Axes
-    for(var i=0;i<6;i++){
-        ctx.beginPath();ctx.moveTo(cx,cy);
-        ctx.lineTo(cx+Math.cos(angles[i])*R,cy+Math.sin(angles[i])*R);
-        ctx.strokeStyle='#D4D1CC';ctx.lineWidth=1;ctx.stroke();
-    }
-
-    // Data
-    ctx.beginPath();
-    for(var i=0;i<6;i++){
-        var val=riasec[dims[i]]/maxVal;
-        var x=cx+Math.cos(angles[i])*R*val;
-        var y=cy+Math.sin(angles[i])*R*val;
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-    }
-    ctx.closePath();
-    ctx.fillStyle='rgba(201,168,76,0.2)';ctx.fill();
-    ctx.strokeStyle='#C9A84C';ctx.lineWidth=2.5;ctx.stroke();
-
-    // Dots + Labels
-    for(var i=0;i<6;i++){
-        var val=riasec[dims[i]]/maxVal;
-        var x=cx+Math.cos(angles[i])*R*val;
-        var y=cy+Math.sin(angles[i])*R*val;
-        ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=riasecColors[dims[i]];ctx.fill();
-
-        var lx=cx+Math.cos(angles[i])*(R+22);
-        var ly=cy+Math.sin(angles[i])*(R+22);
-        ctx.font='bold 10px DM Sans';ctx.fillStyle=riasecColors[dims[i]];ctx.textAlign='center';ctx.textBaseline='middle';
-        ctx.fillText(labels[i],lx,ly);
-    }
-
-    // Legend + description
-    var sorted=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
-    var top3=sorted.slice(0,3);
-    var legendDiv=document.getElementById('radarLegend');
-    legendDiv.innerHTML='';
-    top3.forEach(function(entry){
-        var dim=entry[0],score=entry[1];
-        legendDiv.innerHTML+='<span class="radar-legend-item" style="background:'+riasecColors[dim]+'20;color:'+riasecColors[dim]+';">'+dim+' : '+score+'/10</span>';
-    });
-
-    var descDiv=document.getElementById('profileDesc');
-    var topDim=sorted[0][0];
-    var secDim=sorted[1][0];
-    descDiv.innerHTML='<strong>Votre profil dominant : '+topDim+secDim+'</strong><br>'+riasecDesc[topDim]+'<br>'+riasecDesc[secDim];
-}
-
-// ===== PDF EXPORT =====
-function exportPDF(){
-    var fd=getFormData();
-    var {jsPDF}=window.jspdf;
-    var doc=new jsPDF();
-    var y=20,pw=doc.internal.pageSize.width,m=20;
-
-    doc.setFontSize(14);doc.setTextColor(20,30,60);doc.setFont("helvetica","bold");
-    doc.text("CADP — Bilan d'orientation",pw/2,y,{align:"center"});y+=12;
-
-    if(fd.prenom){
-        doc.setFontSize(9);doc.setFont("helvetica","normal");doc.setTextColor(50,50,50);
-        doc.text('Candidat : '+fd.prenom+' '+fd.nom,m,y);y+=5;
-        if(fd.email)doc.text('Email : '+fd.email+' | Tel : '+(fd.telephone||'-'),m,y);y+=10;
-    }
-
-    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(20,30,60);
-    doc.text("Profil RIASEC",m,y);y+=7;
-    var sorted=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
-    doc.setFontSize(9);doc.setFont("helvetica","normal");
-    sorted.forEach(function(e){doc.text(e[0]+' : '+e[1]+'/10',m,y);y+=5;});
-    y+=5;
-
-    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(20,30,60);
-    doc.text("Formations recommandees",m,y);y+=8;
-    var sortedF=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;}).slice(0,3);
-    doc.setFontSize(9);
-    sortedF.forEach(function(f,i){
-        var d=f[1];
-        doc.setFont("helvetica","bold");doc.setTextColor(i===0?[27,107,58]:[100,100,100]);
-        doc.text((i+1)+'. '+d.name+' — '+d.full,m,y);y+=5;
-        doc.setFont("helvetica","normal");doc.setTextColor(100,100,100);
-        doc.text('   '+d.niv+' | '+d.duree+' | '+d.rythme,m,y);y+=4;
-        doc.text('   '+d.desc,m,y,{maxWidth:pw-2*m});y+=10;
-    });
-
-    doc.setFontSize(7);doc.setTextColor(150,150,150);
-    doc.text("CADP — Campus Alternance Drome Provence — 2 bd Frederic Mistral, 26700 Pierrelatte — (c) 2026",pw/2,doc.internal.pageSize.height-10,{align:"center"});
-    var filename=fd.prenom?'Bilan_'+fd.prenom+'_'+fd.nom+'.pdf':'Bilan_orientation_CADP.pdf';
-    doc.save(filename);
-}
-
-// ===== CONTACT =====
-function getFormData(){
-    return {
-        prenom:(document.getElementById('prenom')?.value||'').trim(),
-        nom:(document.getElementById('nom')?.value||'').trim(),
-        email:(document.getElementById('email')?.value||'').trim(),
-        telephone:(document.getElementById('telephone')?.value||'').trim(),
-        ville:(document.getElementById('ville')?.value||'').trim(),
-        dateNaissance:(document.getElementById('dateNaissance')?.value||''),
-        commentaire:(document.getElementById('commentaire')?.value||'').trim()
-    };
-}
-
-function sendData(){
-    var fd=getFormData();
-    if(!fd.prenom||!fd.nom||!fd.email||!fd.telephone){alert('Merci de remplir au minimum : prenom, nom, email et telephone.');return;}
-
-    var nivInp=document.querySelector('input[name="niveau"]:checked');
-    var sitInp=document.querySelector('input[name="situation"]:checked');
-    var sortedR=Object.entries(riasec).sort(function(a,b){return b[1]-a[1];});
-    var sortedF=Object.entries(formations).sort(function(a,b){return b[1].p-a[1].p;}).filter(function(f){return f[1].p>0;}).slice(0,3);
-
-    var payload={
-        prenom:fd.prenom, nom:fd.nom, email:fd.email, telephone:fd.telephone,
-        ville:fd.ville, dateNaissance:fd.dateNaissance,
-        niveau:nivInp?nivInp.value:'',
-        situation:sitInp?sitInp.value:'',
-        profilRIASEC:sortedR[0][0]+sortedR[1][0]+' ('+sortedR.map(function(e){return e[0]+':'+e[1];}).join(', ')+')',
-        formation1:sortedF[0]?sortedF[0][1].name+' — '+sortedF[0][1].full:'',
-        formation2:sortedF[1]?sortedF[1][1].name+' — '+sortedF[1][1].full:'',
-        formation3:sortedF[2]?sortedF[2][1].name+' — '+sortedF[2][1].full:'',
-        commentaire:fd.commentaire,
-        type:'candidat'
-    };
-
-    var btn=document.querySelector('#contactSection .btn-success');
-    var originalText=btn.textContent;
-
-    if(SCRIPT_URL==='PAS_ENCORE_CONFIGURE'){
-        var subject='Candidature orientation — '+fd.prenom+' '+fd.nom;
-        var body='CANDIDAT : '+fd.prenom+' '+fd.nom+'\nEMAIL : '+fd.email+'\nTEL : '+fd.telephone+'\nPROFIL : '+payload.profilRIASEC+'\nFORMATIONS :\n1. '+payload.formation1+'\n2. '+payload.formation2+(payload.formation3?'\n3. '+payload.formation3:'')+'\n\nCordialement';
-        window.location.href='mailto:contact@cadp.pro?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-        return;
-    }
-
-    btn.textContent='Envoi en cours...';btn.disabled=true;
-    fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
-    }).then(function(){
-        document.getElementById('contactSection').innerHTML=
-            '<div style="text-align:center;padding:40px 20px;">'
-            +'<div style="width:60px;height:60px;border-radius:50%;background:#E8F5E9;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;"><svg width="28" height="28" fill="none" stroke="#1B6B3A" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>'
-            +'<h2 style="font-family:DM Serif Display,serif;color:#141E3C;margin-bottom:12px;">Demande bien recue !</h2>'
-            +'<p style="color:#4A4744;margin-bottom:8px;">Merci <strong>'+payload.prenom+'</strong>, un conseiller CADP vous recontactera pour discuter de votre orientation.</p>'
-            +'<p style="font-size:0.85em;color:#8A8680;">Campus Alternance Drome Provence<br>04 75 00 34 56 — contact@cadp.pro</p>'
-            +'</div>';
-    }).catch(function(){
-        btn.textContent='Erreur — reessayez';btn.disabled=false;
-        setTimeout(function(){btn.textContent=originalText;btn.disabled=false;},3000);
-    });
-}
-
-function restart(){
-    Object.keys(formations).forEach(function(k){formations[k].p=0;});
-    Object.keys(riasec).forEach(function(k){riasec[k]=0;});
-    document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(function(i){
-        i.checked=false;var p=i.closest('.option');if(p)p.classList.remove('selected');
-    });
-    document.querySelectorAll('.q-scale label').forEach(function(l){l.classList.remove('checked');});
-    document.querySelectorAll('.riasec-q').forEach(function(q){delete q.dataset.score;});
-    document.querySelectorAll('#contactSection input,#contactSection textarea').forEach(function(i){i.value='';});
-    document.querySelectorAll('select').forEach(function(s){s.selectedIndex=1;});
-    document.getElementById('results').classList.remove('active');
-    document.getElementById('contactSection').classList.remove('active');
-    document.getElementById('section1').classList.add('active');
-    cur=1;updateUI();window.scrollTo(0,0);
-}
-
-// ===== CONFIG PANEL =====
-if(window.location.search.indexOf('config')!==-1){
-    document.querySelector('.container').innerHTML=
-    '<div style="padding:48px;max-width:600px;margin:0 auto;">'
-    +'<div style="text-align:center;margin-bottom:32px;">'
-    +'<h1 style="font-family:DM Serif Display,serif;color:#141E3C;font-size:1.6em;margin-bottom:8px;">Configuration — Questionnaire Candidats</h1>'
-    +'<p style="color:#8A8680;font-size:0.9em;">Page visible uniquement via ?config</p></div>'
-    +'<div style="background:#F8F3E6;border:2px solid #C9A84C;border-radius:10px;padding:24px;margin-bottom:24px;">'
-    +'<h3 style="color:#141E3C;margin-bottom:12px;font-size:1em;">Collez votre URL Google Apps Script</h3>'
-    +'<input id="configUrl" type="text" placeholder="https://script.google.com/macros/s/AKfycb.../exec" style="width:100%;padding:12px;border:2px solid #E8E6E3;border-radius:8px;font-size:0.9em;font-family:inherit;margin-bottom:8px;">'
-    +'<p id="configStatus" style="font-size:0.8em;color:#8A8680;"></p></div>'
-    +'<div style="background:#E8F5E9;border:2px solid #C8E6C9;border-radius:10px;padding:24px;margin-bottom:24px;">'
-    +'<button id="configBtn" onclick="genConfig()" style="background:#1B6B3A;color:white;border:none;padding:14px 28px;border-radius:8px;font-size:0.95em;font-weight:600;cursor:pointer;font-family:inherit;width:100%;">Generer mon fichier index.html</button></div>'
-    +'<div style="text-align:center;"><a href="?" style="color:#C9A84C;font-size:0.85em;">Voir le questionnaire</a></div></div>';
-}
-function genConfig(){
-    var url=document.getElementById('configUrl').value.trim();
-    if(!url||!url.startsWith('https://script.google.com/')){document.getElementById('configStatus').textContent="L'URL doit commencer par https://script.google.com/";document.getElementById('configStatus').style.color='#A63D2F';return;}
-    var fullHtml='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-    fullHtml=fullHtml.replace("const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_2OXPJpqF30VUr8nBdy3k-oiAgcLX1YbDxMOD8VbZ4iKFTtzsAGKEs1K7actvRktKrw/exec'","const SCRIPT_URL = '"+url+"'");
-    var blob=new Blob([fullHtml],{type:'text/html'});
-    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';a.click();
-    document.getElementById('configBtn').textContent='Fichier telecharge !';document.getElementById('configBtn').style.background='#C9A84C';
-}
-
-updateUI();
-</script>
+// (c) CADP 2026 - Campus Alternance Drome Provence - Tous droits reserves
+// Ce code est protege. Toute reproduction, copie ou reutilisation est interdite.
+var a0_0x5813c3=a0_0x4c06;(function(_0x96d368,_0x10a7d0){var _0x17b77f=a0_0x4c06,_0x3f5359=_0x96d368();while(!![]){try{var _0x1c50a6=parseInt(_0x17b77f(0x1ef))/0x1+parseInt(_0x17b77f(0x287))/0x2*(parseInt(_0x17b77f(0x21d))/0x3)+parseInt(_0x17b77f(0x241))/0x4*(parseInt(_0x17b77f(0x296))/0x5)+parseInt(_0x17b77f(0x17e))/0x6*(-parseInt(_0x17b77f(0x1e9))/0x7)+parseInt(_0x17b77f(0x237))/0x8+-parseInt(_0x17b77f(0x249))/0x9+parseInt(_0x17b77f(0x12a))/0xa;if(_0x1c50a6===_0x10a7d0)break;else _0x3f5359['push'](_0x3f5359['shift']());}catch(_0x46a9b0){_0x3f5359['push'](_0x3f5359['shift']());}}}(a0_0x20ca,0x85042));const SCRIPT_URL=a0_0x5813c3(0x200);let cur=0x1;const total=0x4;var a0_0x1e81a3={};a0_0x1e81a3['R']=0x0,a0_0x1e81a3['I']=0x0,a0_0x1e81a3['A']=0x0,a0_0x1e81a3['S']=0x0,a0_0x1e81a3['E']=0x0,a0_0x1e81a3['C']=0x0;const riasec=a0_0x1e81a3;var a0_0x4a8755={};a0_0x4a8755['dim']='R',a0_0x4a8755[a0_0x5813c3(0x177)]=a0_0x5813c3(0x176);var a0_0x444838={};a0_0x444838[a0_0x5813c3(0x13d)]='R',a0_0x444838['text']=a0_0x5813c3(0x1ba);var a0_0x24c24e={};a0_0x24c24e['dim']='I',a0_0x24c24e['text']=a0_0x5813c3(0x13b);var a0_0x4b4b04={};a0_0x4b4b04['dim']='I',a0_0x4b4b04['text']='Je\x20suis\x20curieux(se),\x20j\x27aime\x20apprendre\x20et\x20faire\x20des\x20recherches';var a0_0x5565fd={};a0_0x5565fd[a0_0x5813c3(0x13d)]='A',a0_0x5565fd[a0_0x5813c3(0x177)]=a0_0x5813c3(0x2ae);var a0_0x21176f={};a0_0x21176f['dim']='A',a0_0x21176f['text']='Je\x20suis\x20sensible\x20à\x20l\x27esthétique,\x20au\x20design,\x20à\x20la\x20communication\x20visuelle';var a0_0x5b9e14={};a0_0x5b9e14[a0_0x5813c3(0x13d)]='S',a0_0x5b9e14['text']='J\x27aime\x20aider\x20les\x20autres,\x20écouter,\x20accompagner\x20les\x20personnes';var a0_0x242ba9={};a0_0x242ba9['dim']='S',a0_0x242ba9['text']=a0_0x5813c3(0x174);var a0_0x24d5be={};a0_0x24d5be['dim']='E',a0_0x24d5be['text']='J\x27aime\x20convaincre,\x20négocier,\x20prendre\x20des\x20initiatives';var a0_0x15958d={};a0_0x15958d['dim']='E',a0_0x15958d['text']=a0_0x5813c3(0x15d);var a0_0x14f24e={};a0_0x14f24e['dim']='C',a0_0x14f24e[a0_0x5813c3(0x177)]=a0_0x5813c3(0x14e);var a0_0x30c144={};a0_0x30c144[a0_0x5813c3(0x13d)]='C',a0_0x30c144[a0_0x5813c3(0x177)]='Je\x20suis\x20rigoureux(se)\x20et\x20j\x27apprécie\x20le\x20travail\x20bien\x20structuré';const riasecQs=[a0_0x4a8755,a0_0x444838,a0_0x24c24e,a0_0x4b4b04,a0_0x5565fd,a0_0x21176f,a0_0x5b9e14,a0_0x242ba9,a0_0x24d5be,a0_0x15958d,a0_0x14f24e,a0_0x30c144];(function(){var _0x34fefd=a0_0x5813c3,_0x258dd8={};_0x258dd8['ZlVce']=function(_0x3a8fbd,_0x1050c9){return _0x3a8fbd+_0x1050c9;},_0x258dd8['TueWF']='\x22\x20data-idx=\x22',_0x258dd8[_0x34fefd(0x145)]=function(_0x4aba98,_0x4790b2){return _0x4aba98+_0x4790b2;},_0x258dd8[_0x34fefd(0x1df)]=_0x34fefd(0x23b),_0x258dd8[_0x34fefd(0x12c)]=_0x34fefd(0x239),_0x258dd8['ryXSi']='Tout\x20à\x20fait',_0x258dd8['QOULP']=function(_0x277168,_0x583dc0){return _0x277168<=_0x583dc0;},_0x258dd8[_0x34fefd(0x24e)]=function(_0x171ae0,_0xcdb0ef){return _0x171ae0+_0xcdb0ef;},_0x258dd8['bDAHO']=function(_0x4f590d,_0x4d780e){return _0x4f590d+_0x4d780e;},_0x258dd8[_0x34fefd(0x1a1)]=function(_0x1c9177,_0x2fc545){return _0x1c9177+_0x2fc545;},_0x258dd8[_0x34fefd(0x26e)]='<label\x20onclick=\x22scoreRiasec(this,',_0x258dd8[_0x34fefd(0x158)]=_0x34fefd(0x203),_0x258dd8['ZcVXR']=function(_0x1a07b9,_0x436869){return _0x1a07b9-_0x436869;},_0x258dd8['IVPvU']=_0x34fefd(0x297),_0x258dd8['WmtJc']='riasecQuestions';var _0x49a569=_0x258dd8,_0x2b19b6=document['getElementById'](_0x49a569['WmtJc']);riasecQs['forEach'](function(_0xc24d1c,_0x159d8e){var _0x2e973b=_0x34fefd,_0x5e0026=_0x49a569[_0x2e973b(0x135)](_0x49a569['ZlVce'](_0x2e973b(0x24d)+_0xc24d1c[_0x2e973b(0x13d)],_0x49a569[_0x2e973b(0x183)])+_0x159d8e,'\x22>');_0x5e0026+=_0x49a569['WzLPl'](_0x49a569['YjhDF']+_0xc24d1c[_0x2e973b(0x177)],_0x2e973b(0x1db)),_0x5e0026+=_0x49a569[_0x2e973b(0x12c)];var _0x56eed6=['Pas\x20du\x20tout',_0x2e973b(0x1d3),_0x2e973b(0x242),'Assez\x20bien',_0x49a569[_0x2e973b(0x26f)]];for(var _0x23c729=0x1;_0x49a569['QOULP'](_0x23c729,0x5);_0x23c729++){_0x5e0026+=_0x49a569[_0x2e973b(0x135)](_0x49a569['jzRUo'](_0x49a569['bDAHO'](_0x49a569[_0x2e973b(0x24e)](_0x49a569[_0x2e973b(0x1a1)](_0x49a569['NIkDt']+_0x159d8e,',\x27')+_0xc24d1c['dim'],'\x27,'),_0x23c729),_0x49a569[_0x2e973b(0x158)])+_0x23c729+'\x22>'+_0x56eed6[_0x49a569[_0x2e973b(0x277)](_0x23c729,0x1)],'</label>');}_0x5e0026+=_0x49a569['IVPvU'],_0x2b19b6[_0x2e973b(0x173)]+=_0x5e0026;});}());function scoreRiasec(_0x2f7296,_0x377184,_0x573a0a,_0x577aed){var _0xc9c768=a0_0x5813c3,_0x231ac0={};_0x231ac0[_0xc9c768(0x250)]='1|3|2|4|0',_0x231ac0[_0xc9c768(0x185)]=_0xc9c768(0x278),_0x231ac0['WtOHo']='checked';var _0x4ccf8e=_0x231ac0,_0x37a831=_0x4ccf8e['OPRHF']['split']('|'),_0x39baf1=0x0;while(!![]){switch(_0x37a831[_0x39baf1++]){case'0':_0x2f7296[_0xc9c768(0x217)](_0x4ccf8e['cZlFc'])[_0xc9c768(0x1cb)]['score']=_0x577aed;continue;case'1':var _0x54c549={};_0x54c549['IwFlg']=_0x4ccf8e[_0xc9c768(0x19e)];var _0x318f89=_0x54c549;continue;case'2':_0xb84083[_0xc9c768(0x254)]('label')['forEach'](function(_0x193af2){var _0x2ec6b8=_0xc9c768;_0x193af2[_0x2ec6b8(0x1bd)][_0x2ec6b8(0x1b5)](_0x318f89[_0x2ec6b8(0x279)]);});continue;case'3':var _0xb84083=_0x2f7296[_0xc9c768(0x217)](_0xc9c768(0x235));continue;case'4':_0x2f7296['classList'][_0xc9c768(0x188)](_0x4ccf8e[_0xc9c768(0x19e)]);continue;}break;}}var a0_0x2657a0={};a0_0x2657a0['C']=0x5,a0_0x2657a0['E']=0x2,a0_0x2657a0['S']=0x2;function a0_0x20ca(){var _0x51f5fb=['compOral','sort','<br>','KlDae','compOrga','remove','NGsHz','resultsContainer','configUrl','Conseil','Je\x20préfère\x20les\x20activités\x20physiques\x20et\x20concrètes\x20plutôt\x20que\x20la\x20théorie','setFont','entries','classList','pHkGW','KcNla','debouches','Auditeur\x20qualite','telephone','Csyir','none','/10','href','LXlfr','salaire','internal','jqDMu','dataset','\x0a\x0aCordialement','uIjze','ualRT','AsTaM','duree','hipTU','Charge(e)\x20de\x20Clientele\x20Banque\x20Assurance','Peu','yOBtA','rythme','Comptabilite','bac3plus','style','#contactSection\x20.btn-success','Equipe','</div>','map','CANDIDAT\x20:\x20','WvFPL','YjhDF','VNxZZ','ghfdd','Rjxam','\x0aFORMATIONS\x20:\x0a1.\x20','QUhup','Variable','dWBEI','BoyJP','rJNBJ','5315870SBMOXW','autreBlock','checked','#FB8C00','KPmtm','vMKmW','615648EqGUjd','Bachelor\x20QHSE','qOraR','Recrutement','zOhwV','bac','stringify','Ckkww','Management','ZvwzI','\x0a2.\x20','Formation\x20aide\x20a\x20domicile\x20:\x20accompagnement\x20personnes\x20fragiles,\x20garde\x20d\x27enfants,\x20entretien.','Candidature\x20orientation\x20—\x20','\x20|\x20','dJujq','SvcPD','bachelor_banque','https://script.google.com/macros/s/AKfycbx_2OXPJpqF30VUr8nBdy3k-oiAgcLX1YbDxMOD8VbZ4iKFTtzsAGKEs1K7actvRktKrw/exec','<h3\x20style=\x22color:#141E3C;margin-bottom:12px;font-size:1em;\x22>Collez\x20votre\x20URL\x20Google\x20Apps\x20Script</h3>','polyvalence',')\x22\x20data-val=\x22','<span\x20class=\x22radar-legend-item\x22\x20style=\x22background:','AJLHw','aide','.pdf','Negociation\x20et\x20Digitalisation\x20de\x20la\x20Relation\x20Client','startsWith','getContext','jxaiB','dhrux','Formation\x20responsable\x20prevention\x20et\x20conformite\x20:\x20systeme\x20qualite,\x20audits,\x20QHSE.','<p\x20id=\x22configStatus\x22\x20style=\x22font-size:0.8em;color:#8A8680;\x22></p></div>','align','Adjoint\x20de\x20responsable','\x22><span\x20class=\x22result-rank\x22>','Environnement','bachelor_rh','IOwXp','Responsable\x20QHSE','wDDUW','closest','eyAeZ','Ugqnv','wVAFk','width','RCfmN','1689021ezKMFx','progressFill','Animateur\x20securite','lineTo','Manager\x20operationnel','email','awdVa','0|12|1|7|10|11|8|5|3|9|2|13|4|6','RFors','Réaliste','mshiF','RVuJo','emploi','\x0a3.\x20','3|7|6|5|2|0|9|10|4|8|1','\x20—\x20','middle','remCp','.option','NWrHz','Charge(e)\x20de\x20clientele','setFontSize','Charge(e)\x20de\x20formation','Assurance','.q-scale','0|2|1|3|4','1885992jzdpjK','<div\x20class=\x22result-debouches\x22><strong>Débouchés\x20:</strong>','<div\x20class=\x22q-scale\x22>','Responsable\x20de\x20stock','<div\x20class=\x22q-text\x22>','height','AGnZt','Adapté','amum','rGkkU','2828qdoZWk','Moyennement','block','<div\x20style=\x22text-align:center;margin-bottom:32px;\x22>','riasec','sin','VTjSi','12|8|13|4|23|21|22|32|11|15|30|17|18|19|10|29|7|25|31|2|33|20|0|1|24|28|6|14|16|3|26|27|9|5','8791884lMLRZP','Social\x20—\x20Vous\x20aimez\x20aider,\x20accompagner\x20et\x20travailler\x20avec\x20les\x20autres.','replace','DTJYZ','<div\x20class=\x22riasec-q\x22\x20data-dim=\x22','jzRUo','HdrvS','OPRHF','nCdHb','HbpmP','PanLc','querySelectorAll','uJCBU','MzKhk','jspdf','commerce','<div\x20class=\x22result-tags\x22>','Niveau\x204\x20(Bac)','documentElement','outerHTML','kurQr','EAiSw','ZBPxI','hznpZ','ndrc','formation2','niv','BTS\x20NDRC','QDrPz','<h3\x20class=\x22result-title\x22>','hotellerie','fillText','Auxiliaire\x20de\x20vie','Digital','Réaliste\x20—\x20Vous\x20aimez\x20les\x20activites\x20concretes,\x20manuelles\x20et\x20techniques.','Artistique\x20—\x20Vous\x20aimez\x20créer,\x20innover\x20et\x20vous\x20exprimer.','GEEKd','NIkDt','ryXSi','#C9A84C','Conventionnel','autreSituation','text/html','oIplm','Prevention','\x20|\x20Tel\x20:\x20','ZcVXR','.riasec-q','IwFlg','Artistique','QtwdP','\x20:\x20','Management\x20Operationnel\x20de\x20la\x20Securite','pageSize','textContent','gjsjg','config','rgba(201,168,76,0.2)','split','active','Chiffres','Aide\x20a\x20domicile','2MHbvKs','select','RwfKz','lbsCU','edlsG','setTextColor','bold','scrollTo','<p\x20style=\x22color:#4A4744;margin-bottom:8px;\x22>Merci\x20<strong>','pme','YCKMA','Adjoint\x20de\x20direction\x20securite','</span>','center','Gagqz','680exrRXe','</div></div>','join','createObjectURL','rank-','ZpeTO','tgBtG','click','no-cors','#contactSection\x20input,#contactSection\x20textarea','jEjoF','zEVXP','bac2','getElementById','Assistant\x20Manager\x20d\x27Unite\x20Marchande','querySelector','type','section1','Qualite','DgBBI','fillStyle','</strong><br>','section','value','J\x27aime\x20créer,\x20imaginer,\x20innover\x20et\x20m\x27exprimer','Commercial(e)\x20terrain','createElement','gpme','.q-scale\x20label','nwlID','4|8|0|6|2|7|1|9|5|3|10','fKVKR','profileDesc','qBDnr','forEach','7705640LVIiuV','zdNZk','qCIUF','full','lineWidth','lIYmM','Assistant(e)\x20de\x20gestion','kyxzl','Bac+2','configStatus','#D4D1CC','ZlVce','mco','mUSbj','Autre','then','Meilleure\x20correspondance','J\x27aime\x20comprendre\x20comment\x20les\x20choses\x20fonctionnent,\x20analyser\x20des\x20problèmes','AQeMM','dim','qCKAY','GUTHx','cCOxE','\x20\x20\x20','EFhxk','24\x20mois','bachelor_qhse','WzLPl','Formation','Qualite\x20Hygiene\x20Securite\x20Environnement','prereq','disabled','gvnBY','BTS\x20CG','</p>','<button\x20id=\x22configBtn\x22\x20onclick=\x22genConfig()\x22\x20style=\x22background:#1B6B3A;color:white;border:none;padding:14px\x2028px;border-radius:8px;font-size:0.95em;font-weight:600;cursor:pointer;font-family:inherit;width:100%;\x22>Generer\x20mon\x20fichier\x20index.html</button></div>','J\x27aime\x20classer,\x20organiser,\x20suivre\x20des\x20procédures\x20précises','#E53935','ZKaun','bold\x2010px\x20DM\x20Sans','font','Gestionnaire\x20RH','<div\x20style=\x22background:#F8F3E6;border:2px\x20solid\x20#C9A84C;border-radius:10px;padding:24px;margin-bottom:24px;\x22>','formation1','input[name=\x22priorite\x22]:checked','kTZZL','yDClz','0|4|3|1|2','strokeStyle','dateNaissance','Administratif','Je\x20me\x20vois\x20bien\x20diriger\x20un\x20projet\x20ou\x20manager\x20une\x20équipe','SyriW','nom','TP\x20ADVF','gAsuA','const\x20SCRIPT_URL\x20=\x20\x27','jYQhV','BTS\x20MCO','POST','Assistant(e)\x20RH','SEWHC','QQlGa','RYJeE','lsMcp','score','selected','mos','slice','prenom','Entreprenant','12\x20mois','LfZcU','innerHTML','Je\x20me\x20sens\x20à\x20l\x27aise\x20pour\x20travailler\x20en\x20équipe\x20et\x20collaborer','index.html','J\x27aime\x20réparer\x20des\x20choses,\x20bricoler,\x20travailler\x20avec\x20mes\x20mains','text','eIBWI','qJyim','advf','Erreur\x20—\x20reessayez','BTS\x20GPME','EtzfJ','6WoQOgn','Content-Type','Chef\x20de\x20rayon','configBtn','uBeSL','TueWF','trim','cZlFc','Lbemp','opfuX','add','save','tags','normal','Charge(e)\x20de\x20Developpement\x20des\x20Ressources\x20Humaines','filter','4|8|2|0|3|11|10|6|13|5|1|12|7|9','LomGJ','aSikB','#5D4037','Garde\x20d\x27enfants','/10</span>','NyjKa','adbth','Bilan_','Collaborateur\x20d\x27expert-comptable','Bac+3','fleIa','SoJlt','search','Formation\x20comptable\x20:\x20saisie,\x20declarations\x20fiscales,\x20controle\x20de\x20gestion,\x20outils\x20numeriques.','Swvuc','WtOHo','dhlrS','</strong>,\x20un\x20conseiller\x20CADP\x20vous\x20recontactera\x20pour\x20discuter\x20de\x20votre\x20orientation.</p>','fBJVM','beginPath','<div\x20style=\x22padding:48px;max-width:600px;margin:0\x20auto;\x22>','desc','keys','\x0aPROFIL\x20:\x20','formation3','name','Candidat\x20:\x20','0|2|4|3|5|1','Nyphr','fill','fiGFg','cos','PlyuD'];a0_0x20ca=function(){return _0x51f5fb;};return a0_0x20ca();}var a0_0x5df6b4={};a0_0x5df6b4['name']=a0_0x5813c3(0x17c),a0_0x5df6b4['full']='Gestion\x20de\x20la\x20PME',a0_0x5df6b4['niv']=a0_0x5813c3(0x132),a0_0x5df6b4['duree']=a0_0x5813c3(0x143),a0_0x5df6b4[a0_0x5813c3(0x1d5)]='2j\x20campus\x20/\x203j\x20entreprise',a0_0x5df6b4[a0_0x5813c3(0x1a4)]='Formation\x20polyvalente\x20:\x20bras\x20droit\x20du\x20dirigeant.\x20Gestion,\x20administration,\x20RH,\x20commercial.',a0_0x5df6b4[a0_0x5813c3(0x1c0)]=[a0_0x5813c3(0x130),'Office\x20manager','Collaborateur\x20de\x20dirigeant',a0_0x5813c3(0x166)],a0_0x5df6b4[a0_0x5813c3(0x18a)]=['Polyvalent','PME',a0_0x5813c3(0x15c)],a0_0x5df6b4['prereq']=[a0_0x5813c3(0x1f4),'bac2','bac3plus'],a0_0x5df6b4['riasec']=a0_0x2657a0,a0_0x5df6b4['p']=0x0;var a0_0x3250f8={};a0_0x3250f8['E']=0x5,a0_0x3250f8['S']=0x3,a0_0x3250f8['C']=0x2;var a0_0x55ec64={};a0_0x55ec64[a0_0x5813c3(0x1a8)]=a0_0x5813c3(0x264),a0_0x55ec64['full']=a0_0x5813c3(0x208),a0_0x55ec64['niv']='Bac+2',a0_0x55ec64['duree']=a0_0x5813c3(0x143),a0_0x55ec64['rythme']='2j\x20campus\x20/\x203j\x20entreprise',a0_0x55ec64[a0_0x5813c3(0x1a4)]='Formation\x20commerciale\x20complete\x20:\x20prospection,\x20negociation,\x20relation\x20client,\x20digital.',a0_0x55ec64['debouches']=[a0_0x5813c3(0x2af),a0_0x5813c3(0x231),'Technico-commercial','Responsable\x20secteur'],a0_0x55ec64['tags']=['Commercial','Negociation',a0_0x5813c3(0x26a)],a0_0x55ec64[a0_0x5813c3(0x148)]=['bac',a0_0x5813c3(0x2a2),'bac3plus'],a0_0x55ec64['riasec']=a0_0x3250f8,a0_0x55ec64['p']=0x0;var a0_0x24f6b1={};a0_0x24f6b1['E']=0x4,a0_0x24f6b1['S']=0x4,a0_0x24f6b1['C']=0x2;var a0_0x480f37={};a0_0x480f37['name']=a0_0x5813c3(0x164),a0_0x480f37['full']='Management\x20Commercial\x20Operationnel',a0_0x480f37['niv']=a0_0x5813c3(0x132),a0_0x480f37['duree']=a0_0x5813c3(0x143),a0_0x480f37[a0_0x5813c3(0x1d5)]='2j\x20campus\x20/\x203j\x20entreprise',a0_0x480f37[a0_0x5813c3(0x1a4)]='Formation\x20au\x20management\x20de\x20point\x20de\x20vente\x20:\x20equipe,\x20animation\x20commerciale,\x20resultats.',a0_0x480f37['debouches']=['Manager\x20de\x20rayon','Responsable\x20adjoint','Chef\x20de\x20secteur','Directeur\x20de\x20magasin'],a0_0x480f37[a0_0x5813c3(0x18a)]=[a0_0x5813c3(0x1f7),'Commerce',a0_0x5813c3(0x1da)],a0_0x480f37['prereq']=['bac',a0_0x5813c3(0x2a2),a0_0x5813c3(0x1d7)],a0_0x480f37['riasec']=a0_0x24f6b1,a0_0x480f37['p']=0x0;var a0_0x3cb312={};a0_0x3cb312['C']=0x5,a0_0x3cb312['I']=0x3,a0_0x3cb312['R']=0x1;var a0_0x21b077={};a0_0x21b077['name']=a0_0x5813c3(0x14b),a0_0x21b077['full']='Comptabilite\x20et\x20Gestion',a0_0x21b077['niv']=a0_0x5813c3(0x132),a0_0x21b077[a0_0x5813c3(0x1d0)]='24\x20mois',a0_0x21b077[a0_0x5813c3(0x1d5)]='2j\x20campus\x20/\x203j\x20entreprise',a0_0x21b077['desc']=a0_0x5813c3(0x19c),a0_0x21b077['debouches']=['Comptable',a0_0x5813c3(0x197),'Gestionnaire\x20de\x20paie','Controleur\x20de\x20gestion\x20junior'],a0_0x21b077[a0_0x5813c3(0x18a)]=[a0_0x5813c3(0x1d6),a0_0x5813c3(0x285),'Rigueur'],a0_0x21b077[a0_0x5813c3(0x148)]=['bac','bac2','bac3plus'],a0_0x21b077[a0_0x5813c3(0x245)]=a0_0x3cb312,a0_0x21b077['p']=0x0;var a0_0x30b575={};a0_0x30b575['E']=0x3,a0_0x30b575['C']=0x3,a0_0x30b575['S']=0x3;var a0_0x1edf72={};a0_0x1edf72['name']='BTS\x20MOS',a0_0x1edf72[a0_0x5813c3(0x12d)]=a0_0x5813c3(0x27d),a0_0x1edf72[a0_0x5813c3(0x263)]='Bac+2',a0_0x1edf72[a0_0x5813c3(0x1d0)]=a0_0x5813c3(0x143),a0_0x1edf72[a0_0x5813c3(0x1d5)]='2j\x20campus\x20/\x203j\x20entreprise',a0_0x1edf72[a0_0x5813c3(0x1a4)]='Formation\x20management\x20securite\x20et\x20surete\x20:\x20equipes,\x20risques,\x20conformite\x20reglementaire.',a0_0x1edf72[a0_0x5813c3(0x1c0)]=['Chef\x20de\x20site\x20securite','Responsable\x20surete',a0_0x5813c3(0x221),a0_0x5813c3(0x292)],a0_0x1edf72[a0_0x5813c3(0x18a)]=['Securite',a0_0x5813c3(0x1f7),a0_0x5813c3(0x275)],a0_0x1edf72['prereq']=[a0_0x5813c3(0x1f4),a0_0x5813c3(0x2a2),a0_0x5813c3(0x1d7)],a0_0x1edf72[a0_0x5813c3(0x245)]=a0_0x30b575,a0_0x1edf72['p']=0x0;var a0_0x4675e8={};a0_0x4675e8['S']=0x5,a0_0x4675e8['R']=0x2,a0_0x4675e8['C']=0x1;var a0_0x1ff169={};a0_0x1ff169['name']=a0_0x5813c3(0x160),a0_0x1ff169['full']='Assistant(e)\x20De\x20Vie\x20aux\x20Familles',a0_0x1ff169['niv']='Niveau\x203\x20(CAP)',a0_0x1ff169['duree']=a0_0x5813c3(0x171),a0_0x1ff169['rythme']=a0_0x5813c3(0x1e5),a0_0x1ff169['desc']=a0_0x5813c3(0x1fa),a0_0x1ff169[a0_0x5813c3(0x1c0)]=[a0_0x5813c3(0x269),a0_0x5813c3(0x286),a0_0x5813c3(0x192),'Agent\x20en\x20EHPAD'],a0_0x1ff169['tags']=['Social','Aide','Domicile'],a0_0x1ff169['prereq']=['aucun','cap',a0_0x5813c3(0x1f4),a0_0x5813c3(0x2a2),a0_0x5813c3(0x1d7)],a0_0x1ff169['riasec']=a0_0x4675e8,a0_0x1ff169['p']=0x0;var a0_0x25bd76={};a0_0x25bd76['E']=0x3,a0_0x25bd76['C']=0x3,a0_0x25bd76['S']=0x2;var a0_0x297e2a={};a0_0x297e2a['name']='TP\x20AMUM',a0_0x297e2a[a0_0x5813c3(0x12d)]=a0_0x5813c3(0x2a4),a0_0x297e2a['niv']=a0_0x5813c3(0x25a),a0_0x297e2a['duree']=a0_0x5813c3(0x171),a0_0x297e2a['rythme']=a0_0x5813c3(0x1e5),a0_0x297e2a[a0_0x5813c3(0x1a4)]='Formation\x20adjoint\x20de\x20responsable\x20en\x20commerce\x20:\x20rayon,\x20stocks,\x20equipe,\x20indicateurs.',a0_0x297e2a['debouches']=[a0_0x5813c3(0x210),a0_0x5813c3(0x180),a0_0x5813c3(0x23a),'Manager\x20junior'],a0_0x297e2a['tags']=['Commerce','Stocks',a0_0x5813c3(0x1da)],a0_0x297e2a[a0_0x5813c3(0x148)]=['aucun','cap','bac','bac2','bac3plus'],a0_0x297e2a[a0_0x5813c3(0x245)]=a0_0x25bd76,a0_0x297e2a['p']=0x0;var a0_0x47c3e6={};a0_0x47c3e6['C']=0x4,a0_0x47c3e6['I']=0x3,a0_0x47c3e6['R']=0x2;var a0_0x78fead={};a0_0x78fead['name']=a0_0x5813c3(0x1f0),a0_0x78fead[a0_0x5813c3(0x12d)]=a0_0x5813c3(0x147),a0_0x78fead['niv']='Bac+3',a0_0x78fead[a0_0x5813c3(0x1d0)]=a0_0x5813c3(0x171),a0_0x78fead[a0_0x5813c3(0x1d5)]=a0_0x5813c3(0x1e5),a0_0x78fead['desc']=a0_0x5813c3(0x20d),a0_0x78fead['debouches']=[a0_0x5813c3(0x215),a0_0x5813c3(0x21f),a0_0x5813c3(0x1c1),'Charge\x20de\x20prevention'],a0_0x78fead[a0_0x5813c3(0x18a)]=[a0_0x5813c3(0x2a8),'Securite',a0_0x5813c3(0x212)],a0_0x78fead['prereq']=[a0_0x5813c3(0x2a2),a0_0x5813c3(0x1d7)],a0_0x78fead[a0_0x5813c3(0x245)]=a0_0x47c3e6,a0_0x78fead['p']=0x0;var a0_0x25d644={};a0_0x25d644['E']=0x4,a0_0x25d644['C']=0x3,a0_0x25d644['S']=0x2;var a0_0x36187b={};a0_0x36187b['name']='Bachelor\x20Banque\x20Assurance',a0_0x36187b['full']=a0_0x5813c3(0x1d2),a0_0x36187b[a0_0x5813c3(0x263)]=a0_0x5813c3(0x198),a0_0x36187b[a0_0x5813c3(0x1d0)]=a0_0x5813c3(0x171),a0_0x36187b['rythme']='Variable',a0_0x36187b[a0_0x5813c3(0x1a4)]='Formation\x20conseiller\x20expert\x20en\x20produits\x20financiers\x20et\x20assurances.\x20Gestion\x20de\x20portefeuille.',a0_0x36187b['debouches']=[a0_0x5813c3(0x231),'Conseiller\x20bancaire','Gestionnaire\x20de\x20patrimoine','Courtier'],a0_0x36187b['tags']=['Banque',a0_0x5813c3(0x234),a0_0x5813c3(0x1b9)],a0_0x36187b[a0_0x5813c3(0x148)]=[a0_0x5813c3(0x2a2),a0_0x5813c3(0x1d7)],a0_0x36187b['riasec']=a0_0x25d644,a0_0x36187b['p']=0x0;var a0_0x146701={};a0_0x146701['S']=0x4,a0_0x146701['E']=0x3,a0_0x146701['C']=0x2;var a0_0xfaa34e={};function a0_0x4c06(_0x45e6f3,_0x279477){_0x45e6f3=_0x45e6f3-0x126;var _0x20cab9=a0_0x20ca();var _0x4c0608=_0x20cab9[_0x45e6f3];return _0x4c0608;}a0_0xfaa34e[a0_0x5813c3(0x1a8)]='Bachelor\x20CDRH',a0_0xfaa34e['full']=a0_0x5813c3(0x18c),a0_0xfaa34e[a0_0x5813c3(0x263)]='Bac+3',a0_0xfaa34e[a0_0x5813c3(0x1d0)]=a0_0x5813c3(0x171),a0_0xfaa34e[a0_0x5813c3(0x1d5)]='Variable',a0_0xfaa34e['desc']='Formation\x20RH\x20operationnel\x20:\x20recrutement,\x20formation,\x20GPEC,\x20marque\x20employeur,\x20droit\x20social.',a0_0xfaa34e['debouches']=['Charge(e)\x20de\x20recrutement',a0_0x5813c3(0x153),a0_0x5813c3(0x233),'Assistant(e)\x20DRH'],a0_0xfaa34e['tags']=['RH',a0_0x5813c3(0x1f2),a0_0x5813c3(0x146)],a0_0xfaa34e['prereq']=['bac2','bac3plus'],a0_0xfaa34e['riasec']=a0_0x146701,a0_0xfaa34e['p']=0x0;var a0_0x298c14={};a0_0x298c14['gpme']=a0_0x5df6b4,a0_0x298c14[a0_0x5813c3(0x261)]=a0_0x55ec64,a0_0x298c14['mco']=a0_0x480f37,a0_0x298c14['cg']=a0_0x21b077,a0_0x298c14['mos']=a0_0x1edf72,a0_0x298c14[a0_0x5813c3(0x17a)]=a0_0x1ff169,a0_0x298c14['amum']=a0_0x297e2a,a0_0x298c14[a0_0x5813c3(0x144)]=a0_0x78fead,a0_0x298c14[a0_0x5813c3(0x1ff)]=a0_0x36187b,a0_0x298c14[a0_0x5813c3(0x213)]=a0_0xfaa34e;const formations=a0_0x298c14;var a0_0x45169e={};a0_0x45169e['R']=a0_0x5813c3(0x26b),a0_0x45169e['I']='Investigateur\x20—\x20Vous\x20aimez\x20analyser,\x20comprendre\x20et\x20résoudre\x20des\x20problèmes.',a0_0x45169e['A']=a0_0x5813c3(0x26c),a0_0x45169e['S']=a0_0x5813c3(0x24a),a0_0x45169e['E']='Entreprenant\x20—\x20Vous\x20aimez\x20convaincre,\x20diriger\x20et\x20prendre\x20des\x20initiatives.',a0_0x45169e['C']='Conventionnel\x20—\x20Vous\x20aimez\x20organiser,\x20structurer\x20et\x20suivre\x20des\x20méthodes.';const riasecDesc=a0_0x45169e;var a0_0x36aa4f={};a0_0x36aa4f['R']=a0_0x5813c3(0x14f),a0_0x36aa4f['I']='#1E88E5',a0_0x36aa4f['A']='#8E24AA',a0_0x36aa4f['S']='#43A047',a0_0x36aa4f['E']=a0_0x5813c3(0x1ec),a0_0x36aa4f['C']=a0_0x5813c3(0x191);const riasecColors=a0_0x36aa4f,stepIdx=[0x0,0x2,0x4,0x6];function updateUI(){var _0x446b4b=a0_0x5813c3,_0x47f7f7={};_0x47f7f7[_0x446b4b(0x16a)]='progressFill',_0x47f7f7['orINO']=function(_0x2e0591,_0x1fc359){return _0x2e0591*_0x1fc359;},_0x47f7f7['wVAFk']='#stepIndicator\x20span',_0x47f7f7['HbVXp']=_0x446b4b(0x284);var _0x37e8c5=_0x47f7f7;document[_0x446b4b(0x2a3)](_0x37e8c5[_0x446b4b(0x16a)])[_0x446b4b(0x1d8)][_0x446b4b(0x21b)]=_0x37e8c5['orINO'](cur/total,0x64)+'%';var _0x670720=document['querySelectorAll'](_0x37e8c5[_0x446b4b(0x21a)]);_0x670720[_0x446b4b(0x129)](function(_0x4b91da){var _0x5d1843=_0x446b4b;_0x4b91da[_0x5d1843(0x1bd)][_0x5d1843(0x1b5)](_0x5d1843(0x284));});if(cur<=0x4)_0x670720[stepIdx[cur-0x1]]['classList'][_0x446b4b(0x188)](_0x37e8c5['HbVXp']);}function next(){var _0x2c8b27=a0_0x5813c3,_0x2f9e75={'xxvah':function(_0x423bd1,_0x5b8ba0){return _0x423bd1<_0x5b8ba0;},'DgBBI':function(_0x289ae8,_0xf8bc66){return _0x289ae8+_0xf8bc66;},'Nyphr':_0x2c8b27(0x2ac),'FAZkj':'active','VCzkk':function(_0x61e88a){return _0x61e88a();}};if(_0x2f9e75['xxvah'](cur,total)){var _0x5340a3=_0x2c8b27(0x236)['split']('|'),_0x14e94f=0x0;while(!![]){switch(_0x5340a3[_0x14e94f++]){case'0':document[_0x2c8b27(0x2a3)](_0x2f9e75[_0x2c8b27(0x2a9)](_0x2f9e75[_0x2c8b27(0x1ab)],cur))['classList'][_0x2c8b27(0x1b5)](_0x2f9e75['FAZkj']);continue;case'1':document[_0x2c8b27(0x2a3)](_0x2f9e75[_0x2c8b27(0x1ab)]+cur)['classList']['add']('active');continue;case'2':cur++;continue;case'3':_0x2f9e75['VCzkk'](updateUI);continue;case'4':window[_0x2c8b27(0x28e)](0x0,0x0);continue;}break;}}}function prev(){var _0x23e4a6=a0_0x5813c3,_0x63b2ab={};_0x63b2ab[_0x23e4a6(0x218)]=function(_0x44c852,_0x345b6e){return _0x44c852>_0x345b6e;},_0x63b2ab[_0x23e4a6(0x295)]=function(_0x55f466,_0x3b6af1){return _0x55f466+_0x3b6af1;},_0x63b2ab[_0x23e4a6(0x1f6)]=_0x23e4a6(0x2ac);var _0x21d3da=_0x63b2ab;if(_0x21d3da[_0x23e4a6(0x218)](cur,0x1)){var _0x3d6267=_0x23e4a6(0x159)['split']('|'),_0xf38500=0x0;while(!![]){switch(_0x3d6267[_0xf38500++]){case'0':document[_0x23e4a6(0x2a3)](_0x21d3da['Gagqz']('section',cur))['classList'][_0x23e4a6(0x1b5)]('active');continue;case'1':updateUI();continue;case'2':window[_0x23e4a6(0x28e)](0x0,0x0);continue;case'3':document['getElementById'](_0x21d3da[_0x23e4a6(0x295)](_0x21d3da['Ckkww'],cur))['classList'][_0x23e4a6(0x188)]('active');continue;case'4':cur--;continue;}break;}}}function sel(_0x4f4888){var _0x313f22=a0_0x5813c3,_0x41618e={};_0x41618e['dhrux']='.option',_0x41618e[_0x313f22(0x168)]=_0x313f22(0x16c),_0x41618e[_0x313f22(0x190)]='input',_0x41618e[_0x313f22(0x2b3)]=_0x313f22(0x1ea),_0x41618e[_0x313f22(0x14a)]=function(_0x3994f1,_0x46f47c){return _0x3994f1===_0x46f47c;};var _0x591515=_0x41618e;if(_0x4f4888[_0x313f22(0x2a5)]('input[name=\x22situation\x22]')){var _0x214156=_0x4f4888[_0x313f22(0x2a5)](_0x591515[_0x313f22(0x190)])['value'],_0x42687a=document[_0x313f22(0x2a3)](_0x591515['nwlID']);if(_0x42687a)_0x42687a['style']['display']=_0x591515[_0x313f22(0x14a)](_0x214156,'autre')?_0x313f22(0x243):_0x313f22(0x1c4);}var _0x15e77c=_0x4f4888['querySelector'](_0x591515['aSikB']),_0x5430e7=_0x15e77c[_0x313f22(0x1a8)];document[_0x313f22(0x254)]('input[name=\x22'+_0x5430e7+'\x22]')[_0x313f22(0x129)](function(_0x23abbe){var _0x16fb2e=_0x313f22;_0x23abbe['closest'](_0x591515[_0x16fb2e(0x20c)])['classList'][_0x16fb2e(0x1b5)](_0x591515['QQlGa']);}),_0x15e77c['checked']=!![],_0x4f4888['classList']['add'](_0x313f22(0x16c));}function multi(_0x1842d3){var _0x550925=a0_0x5813c3,_0x5b79d4={};_0x5b79d4[_0x550925(0x240)]='input';var _0x26b6d0=_0x5b79d4,_0x5ddb4d=_0x1842d3['querySelector'](_0x26b6d0[_0x550925(0x240)]);_0x5ddb4d['checked']=!_0x5ddb4d['checked'],_0x1842d3[_0x550925(0x1bd)]['toggle'](_0x550925(0x16c),_0x5ddb4d['checked']);}function showContact(){var _0x1f0269=a0_0x5813c3,_0x45e071={};_0x45e071[_0x1f0269(0x131)]='contactSection',_0x45e071['RUAKc']='active';var _0x1fe0f8=_0x45e071;document['getElementById'](_0x1fe0f8['kyxzl'])[_0x1f0269(0x1bd)]['add'](_0x1fe0f8['RUAKc']);var _0x5aab37={};_0x5aab37['behavior']='smooth',document['getElementById'](_0x1fe0f8[_0x1f0269(0x131)])['scrollIntoView'](_0x5aab37);}function calculate(){var _0x2ac6b3=a0_0x5813c3,_0x417e51={'jEjoF':function(_0x5ac1ee,_0x27ac70){return _0x5ac1ee(_0x27ac70);},'NyjKa':function(_0x5c84f1,_0x38ba41){return _0x5c84f1===_0x38ba41;},'kTZZL':_0x2ac6b3(0x143),'BoyJP':'input[name=\x22niveau\x22]:checked','RwfKz':'mco','RFors':_0x2ac6b3(0x23f),'remCp':'bachelor_rh','HViBP':'bachelor_qhse','MzKhk':_0x2ac6b3(0x2b1),'IOwXp':'advf','ualRT':_0x2ac6b3(0x261),'qaOwH':_0x2ac6b3(0x16d),'PwmQg':'input[name=\x22secteur\x22]:checked','XNgYJ':_0x2ac6b3(0x1b0),'ovyzU':'input[name=\x22duree\x22]:checked','adbth':_0x2ac6b3(0x156),'UAzkH':_0x2ac6b3(0x229),'qOraR':function(_0x46f7e5,_0x2b9153){return _0x46f7e5===_0x2b9153;},'UHTxn':_0x2ac6b3(0x202),'NLqBU':function(_0x5d7418){return _0x5d7418();}};Object['keys'](riasec)['forEach'](function(_0x2772e3){riasec[_0x2772e3]=0x0;}),document['querySelectorAll']('.riasec-q')[_0x2ac6b3(0x129)](function(_0x4082ae){var _0x29ce22=_0x2ac6b3,_0x554c98=_0x4082ae['dataset']['dim'],_0x24dc6c=_0x417e51[_0x29ce22(0x2a0)](parseInt,_0x4082ae[_0x29ce22(0x1cb)][_0x29ce22(0x16b)])||0x0;riasec[_0x554c98]+=_0x24dc6c;}),Object['keys'](formations)['forEach'](function(_0x1b0d62){formations[_0x1b0d62]['p']=0x0;});var _0x43276e=document[_0x2ac6b3(0x2a5)](_0x417e51[_0x2ac6b3(0x1e7)]),_0x34794b=_0x43276e?_0x43276e[_0x2ac6b3(0x2ad)]:_0x2ac6b3(0x1f4);Object['keys'](formations)[_0x2ac6b3(0x129)](function(_0x5d9e13){var _0x4e7054=_0x2ac6b3,_0x5f5af5=formations[_0x5d9e13];if(_0x5f5af5['prereq']&&!_0x5f5af5[_0x4e7054(0x148)]['includes'](_0x34794b))_0x5f5af5['p']-=0x64;_0x5f5af5['riasec']&&Object['keys'](_0x5f5af5[_0x4e7054(0x245)])[_0x4e7054(0x129)](function(_0x487f81){var _0xa6aab9=_0x4e7054;_0x5f5af5['p']+=riasec[_0x487f81]*_0x5f5af5[_0xa6aab9(0x245)][_0x487f81];});});var _0x197140={};_0x197140[_0x2ac6b3(0x258)]=[_0x417e51[_0x2ac6b3(0x289)],'ndrc',_0x417e51[_0x2ac6b3(0x225)]],_0x197140['banque']=['bachelor_banque','ndrc'],_0x197140[_0x2ac6b3(0x290)]=[_0x2ac6b3(0x2b1),'cg',_0x417e51[_0x2ac6b3(0x22e)]],_0x197140['securite']=['mos',_0x417e51['HViBP']],_0x197140['rh']=[_0x417e51['remCp'],_0x417e51['MzKhk']],_0x197140[_0x2ac6b3(0x206)]=[_0x417e51[_0x2ac6b3(0x214)]],_0x197140['industrie']=['bachelor_qhse','mos'],_0x197140['btp']=[_0x417e51[_0x2ac6b3(0x256)],_0x2ac6b3(0x144),'mos'],_0x197140[_0x2ac6b3(0x267)]=[_0x2ac6b3(0x136),_0x417e51[_0x2ac6b3(0x1ce)],'amum'],_0x197140['transport']=[_0x2ac6b3(0x2b1),_0x417e51['qaOwH'],_0x417e51['HViBP']];var _0x43694c=_0x197140;document['querySelectorAll'](_0x417e51['PwmQg'])[_0x2ac6b3(0x129)](function(_0x980a14){var _0x4dd34f=_0x2ac6b3,_0x22bd67=_0x980a14[_0x4dd34f(0x2ad)];if(_0x43694c[_0x22bd67])_0x43694c[_0x22bd67][_0x4dd34f(0x129)](function(_0x3e1e3a){if(formations[_0x3e1e3a])formations[_0x3e1e3a]['p']+=0x14;});});var _0x187470=parseInt(document['getElementById'](_0x417e51['XNgYJ'])[_0x2ac6b3(0x2ad)]),_0x2dc31a=parseInt(document[_0x2ac6b3(0x2a3)]('compChiffres')['value']),_0x579e6f=parseInt(document[_0x2ac6b3(0x2a3)](_0x2ac6b3(0x1b4))['value']),_0x19a8b0=parseInt(document['getElementById']('compEcoute')[_0x2ac6b3(0x2ad)]);_0x187470>=0x4&&(formations[_0x2ac6b3(0x261)]['p']+=0xf,formations['mco']['p']+=0xa,formations[_0x2ac6b3(0x1ff)]['p']+=0xa);_0x2dc31a>=0x4&&(formations['cg']['p']+=0x14,formations['gpme']['p']+=0xa,formations['bachelor_qhse']['p']+=0x5);_0x579e6f>=0x4&&(formations[_0x2ac6b3(0x2b1)]['p']+=0xf,formations['cg']['p']+=0xa,formations['mos']['p']+=0xa);_0x19a8b0>=0x4&&(formations[_0x2ac6b3(0x17a)]['p']+=0x14,formations['bachelor_rh']['p']+=0xf,formations['mco']['p']+=0x5);var _0x54a7cd=document[_0x2ac6b3(0x2a5)](_0x417e51['ovyzU']);_0x54a7cd&&_0x417e51[_0x2ac6b3(0x194)](_0x54a7cd['value'],'12')&&Object[_0x2ac6b3(0x1a5)](formations)['forEach'](function(_0x23c118){var _0x1ffb89=_0x2ac6b3;if(_0x417e51[_0x1ffb89(0x194)](formations[_0x23c118][_0x1ffb89(0x1d0)],_0x1ffb89(0x171)))formations[_0x23c118]['p']+=0xa;});_0x54a7cd&&_0x54a7cd[_0x2ac6b3(0x2ad)]==='24'&&Object[_0x2ac6b3(0x1a5)](formations)[_0x2ac6b3(0x129)](function(_0x1e91c2){var _0xec429a=_0x2ac6b3;if(_0x417e51[_0xec429a(0x194)](formations[_0x1e91c2][_0xec429a(0x1d0)],_0x417e51[_0xec429a(0x157)]))formations[_0x1e91c2]['p']+=0xa;});var _0x5e9226=document['querySelector'](_0x417e51[_0x2ac6b3(0x195)]);if(_0x5e9226){_0x5e9226['value']===_0x417e51['UAzkH']&&(formations[_0x2ac6b3(0x261)]['p']+=0x8,formations['advf']['p']+=0x8,formations[_0x2ac6b3(0x16d)]['p']+=0x8);_0x417e51[_0x2ac6b3(0x1f1)](_0x5e9226['value'],_0x2ac6b3(0x1c8))&&(formations['bachelor_banque']['p']+=0xa,formations['ndrc']['p']+=0x8,formations['cg']['p']+=0x5);_0x5e9226[_0x2ac6b3(0x2ad)]===_0x417e51['UHTxn']&&(formations[_0x2ac6b3(0x2b1)]['p']+=0xc,formations[_0x2ac6b3(0x136)]['p']+=0x8);if(_0x417e51['qOraR'](_0x5e9226['value'],'passion')){}}_0x417e51['NLqBU'](displayResults);}function displayResults(){var _0x18aff9=a0_0x5813c3,_0x1723b7={'EFhxk':function(_0x16e083){return _0x16e083();},'dhlrS':function(_0x53589b,_0x55a6a9){return _0x53589b===_0x55a6a9;},'yOBtA':function(_0x4357dd,_0x4576f5){return _0x4357dd+_0x4576f5;},'wDDUW':function(_0x136485,_0x76678){return _0x136485+_0x76678;},'RLnXb':function(_0x1bdafb,_0x552b46){return _0x1bdafb+_0x552b46;},'SpuJD':function(_0x4cc846,_0x2f273e){return _0x4cc846+_0x2f273e;},'zEVXP':_0x18aff9(0x266),'coeYG':'\x20—\x20','EAiSw':'</div></div>','igJEy':_0x18aff9(0x21e),'wxFxv':_0x18aff9(0x2ac),'doxAa':'results','tCFNm':_0x18aff9(0x284)},_0x2e5ec0=_0x18aff9(0x22b)[_0x18aff9(0x283)]('|'),_0xb42e71=0x0;while(!![]){switch(_0x2e5ec0[_0xb42e71++]){case'0':_0x1723b7[_0x18aff9(0x142)](drawRadar);continue;case'1':window['scrollTo'](0x0,0x0);continue;case'2':_0x5d6b97['slice'](0x0,0x3)['forEach'](function(_0x35f8c7,_0x68540d){var _0x323861=_0x18aff9,_0x299399=_0x35f8c7[0x0],_0x46ffc5=_0x35f8c7[0x1],_0x4fd1d3=_0x527ceb[_0x323861(0x182)](_0x68540d,0x2)?_0x323861(0x29a)+(_0x68540d+0x1):'',_0x4d8e51=_0x527ceb[_0x323861(0x260)](_0x68540d,0x0)?_0x323861(0x13a):_0x527ceb['zvWea'](_0x68540d,0x1)?'Très\x20adapté':_0x323861(0x23e),_0x5badce=_0x46ffc5['tags'][_0x323861(0x1dc)](function(_0x308db4){var _0x2199da=_0x323861;return _0x527ceb[_0x2199da(0x19d)](_0x527ceb['Swvuc'](_0x527ceb['ehyxK'],_0x308db4),_0x2199da(0x293));})['join'](''),_0x5a4182=_0x46ffc5[_0x323861(0x1c0)]['map'](function(_0x7af4d4){return _0x7af4d4;})[_0x323861(0x298)](_0x323861(0x22c));_0x19883f[_0x323861(0x173)]+=_0x527ceb['Swvuc'](_0x527ceb['Swvuc'](_0x527ceb[_0x323861(0x24f)](_0x527ceb[_0x323861(0x1bf)](_0x527ceb[_0x323861(0x24f)](_0x527ceb[_0x323861(0x252)](_0x527ceb[_0x323861(0x29c)](_0x527ceb[_0x323861(0x179)](_0x527ceb[_0x323861(0x252)](_0x527ceb[_0x323861(0x1f8)](_0x527ceb['ZtaPJ'](_0x527ceb[_0x323861(0x24f)](_0x527ceb['CLgFW'](_0x527ceb['ORFnF'],_0x4fd1d3)+_0x323861(0x211)+_0x4d8e51+'</span>'+_0x527ceb['oFbHR'],_0x46ffc5['name'])+'</h3><p\x20class=\x22result-subtitle\x22>'+_0x46ffc5[_0x323861(0x12d)],_0x323861(0x22c)),_0x46ffc5['niv']),_0x527ceb[_0x323861(0x1ad)])+_0x46ffc5['duree'],_0x323861(0x22c)),_0x46ffc5[_0x323861(0x1d5)]),'</p>'),_0x323861(0x259))+_0x5badce+'</div>','<p\x20class=\x22result-description\x22>'),_0x46ffc5['desc'])+_0x527ceb[_0x323861(0x13c)],_0x323861(0x238))+_0x5a4182,_0x527ceb['dmeWz']);});continue;case'3':var _0x527ceb={'Swvuc':function(_0x8d20c1,_0x1596c4){return _0x8d20c1+_0x1596c4;},'ehyxK':'<span\x20class=\x22result-tag\x22>','uBeSL':function(_0x53bc61,_0x21170c){return _0x53bc61<_0x21170c;},'hznpZ':function(_0x2a8453,_0x26a5e5){return _0x1723b7['dhlrS'](_0x2a8453,_0x26a5e5);},'zvWea':function(_0x5ac59f,_0x3a5153){var _0xfea7af=_0x18aff9;return _0x1723b7[_0xfea7af(0x19f)](_0x5ac59f,_0x3a5153);},'HdrvS':function(_0x345390,_0x1df295){var _0x437461=_0x18aff9;return _0x1723b7[_0x437461(0x1d4)](_0x345390,_0x1df295);},'KcNla':function(_0x21cea1,_0x1110a4){return _0x21cea1+_0x1110a4;},'HbpmP':function(_0x33a9b7,_0x4776df){return _0x33a9b7+_0x4776df;},'tgBtG':function(_0x151c24,_0x15fb66){var _0x328406=_0x18aff9;return _0x1723b7[_0x328406(0x216)](_0x151c24,_0x15fb66);},'qJyim':function(_0x131c9b,_0x482957){return _0x131c9b+_0x482957;},'ZvwzI':function(_0x48e94e,_0x101c7b){return _0x48e94e+_0x101c7b;},'ZtaPJ':function(_0x4724ac,_0x189fdd){return _0x1723b7['RLnXb'](_0x4724ac,_0x189fdd);},'CLgFW':function(_0x1dc4c7,_0x510da8){return _0x1723b7['SpuJD'](_0x1dc4c7,_0x510da8);},'ORFnF':'<div\x20class=\x22result-card\x20','oFbHR':_0x1723b7[_0x18aff9(0x2a1)],'fiGFg':_0x1723b7['coeYG'],'AQeMM':_0x18aff9(0x14c),'dmeWz':_0x1723b7[_0x18aff9(0x25e)],'ZnuLp':'active'};continue;case'4':document['querySelectorAll']('#stepIndicator\x20span')[_0x18aff9(0x129)](function(_0x58e215){var _0x39cbf3=_0x18aff9;_0x58e215[_0x39cbf3(0x1bd)][_0x39cbf3(0x1b5)](_0x527ceb['ZnuLp']);});continue;case'5':_0x19883f['innerHTML']='';continue;case'6':var _0x19883f=document[_0x18aff9(0x2a3)](_0x18aff9(0x1b7));continue;case'7':var _0x5d6b97=Object[_0x18aff9(0x1bc)](formations)['sort'](function(_0x2fff20,_0x2864f0){return _0x2864f0[0x1]['p']-_0x2fff20[0x1]['p'];})[_0x18aff9(0x18d)](function(_0x26b467){return _0x26b467[0x1]['p']>0x0;});continue;case'8':document['getElementById'](_0x1723b7['igJEy'])[_0x18aff9(0x1d8)]['width']='100%';continue;case'9':document[_0x18aff9(0x2a3)](_0x1723b7['wxFxv']+cur)['classList']['remove']('active');continue;case'10':document['getElementById'](_0x1723b7['doxAa'])[_0x18aff9(0x1bd)][_0x18aff9(0x188)](_0x1723b7['tCFNm']);continue;}break;}}function drawRadar(){var _0x504516=a0_0x5813c3,_0x1e0158={};_0x1e0158['zOhwV']=function(_0xa947ad,_0x3570bb){return _0xa947ad+_0x3570bb;},_0x1e0158['KlDae']=function(_0x2c6d45,_0xd629f4){return _0x2c6d45/_0xd629f4;},_0x1e0158[_0x504516(0x1b6)]=function(_0x216836,_0x36825b){return _0x216836/_0x36825b;},_0x1e0158['vTewF']=function(_0x41d4fe,_0xfa1d41){return _0x41d4fe*_0xfa1d41;},_0x1e0158[_0x504516(0x126)]=function(_0x287c37,_0x2b70be){return _0x287c37<_0x2b70be;},_0x1e0158[_0x504516(0x13e)]=function(_0x1b3df5,_0x29663f){return _0x1b3df5*_0x29663f;},_0x1e0158[_0x504516(0x161)]=function(_0x479cc1,_0x4612e3){return _0x479cc1===_0x4612e3;},_0x1e0158['QtwdP']=function(_0x2cc627,_0x25c64d){return _0x2cc627+_0x25c64d;},_0x1e0158['zXIgr']='20;color:',_0x1e0158['TyPFl']=';\x22>',_0x1e0158['RIdde']='radarChart',_0x1e0158[_0x504516(0x23d)]=function(_0x3f175f,_0x4275ed){return _0x3f175f/_0x4275ed;},_0x1e0158['qQgit']='Investigateur',_0x1e0158['bAvNI']=_0x504516(0x134),_0x1e0158[_0x504516(0x163)]=function(_0x2688cd,_0xc234fd){return _0x2688cd*_0xc234fd;},_0x1e0158['vMKmW']=function(_0x2b7c0f,_0x695241){return _0x2b7c0f/_0x695241;},_0x1e0158['RCfmN']=function(_0x21bbd1,_0x590000){return _0x21bbd1+_0x590000;},_0x1e0158['GEEKd']=function(_0x173359,_0xfb991b){return _0x173359*_0xfb991b;},_0x1e0158['uIjze']=function(_0x5d13ae,_0x40378c){return _0x5d13ae===_0x40378c;},_0x1e0158['NxfpG']='12|2|5|0|4|6|9|13|8|3|10|7|11|1',_0x1e0158['WvFPL']=function(_0xcfb491,_0x48008f){return _0xcfb491+_0x48008f;},_0x1e0158[_0x504516(0x228)]=_0x504516(0x151),_0x1e0158[_0x504516(0x172)]=_0x504516(0x294),_0x1e0158[_0x504516(0x1e1)]=_0x504516(0x22d),_0x1e0158[_0x504516(0x12b)]=function(_0xc44047,_0x5d3f74){return _0xc44047+_0x5d3f74;},_0x1e0158['UhjeP']=function(_0x50d23d,_0x35bcbd){return _0x50d23d*_0x35bcbd;},_0x1e0158[_0x504516(0x128)]='radarLegend',_0x1e0158['YUoiq']=_0x504516(0x127),_0x1e0158['LomGJ']=function(_0x2fc7d6,_0x2ea8ff){return _0x2fc7d6+_0x2ea8ff;},_0x1e0158[_0x504516(0x28b)]=function(_0x322b87,_0x2dab04){return _0x322b87+_0x2dab04;},_0x1e0158['YCKMA']=_0x504516(0x2ab),_0x1e0158[_0x504516(0x29b)]=_0x504516(0x1b2);var _0x2e26be=_0x1e0158,_0xf6880d=document['getElementById'](_0x2e26be['RIdde']),_0x494a1c=_0xf6880d[_0x504516(0x20a)]('2d'),_0x16036d=_0xf6880d[_0x504516(0x21b)],_0x335744=_0xf6880d[_0x504516(0x23c)],_0x3ff9b7=_0x16036d/0x2,_0x2f9c69=_0x2e26be['AGnZt'](_0x335744,0x2),_0xd93493=0x6e;_0x494a1c['clearRect'](0x0,0x0,_0x16036d,_0x335744);var _0x5c52c7=['R','I','A','S','E','C'],_0x3d0fa8=[_0x504516(0x226),_0x2e26be['qQgit'],_0x504516(0x27a),'Social',_0x504516(0x170),_0x504516(0x271)],_0x2eae8c=0xa,_0x2e3808=_0x5c52c7[_0x504516(0x1dc)](function(_0x3ff525,_0x4ff6c6){var _0x280a20=_0x504516;return _0x2e26be[_0x280a20(0x1f3)](_0x2e26be[_0x280a20(0x1b3)](-Math['PI'],0x2),_0x2e26be['NGsHz'](_0x2e26be['vTewF'](_0x4ff6c6*0x2,Math['PI']),0x6));});[0.2,0.4,0.6,0.8,0x1]['forEach'](function(_0x4f591f){var _0xb75c7e=_0x504516;_0x494a1c[_0xb75c7e(0x1a2)]();for(var _0x55c56c=0x0;_0x2e26be[_0xb75c7e(0x126)](_0x55c56c,0x6);_0x55c56c++){var _0x8964df=_0x3ff9b7+_0x2e26be['vTewF'](Math[_0xb75c7e(0x1ae)](_0x2e3808[_0x55c56c])*_0xd93493,_0x4f591f),_0x3bb0f9=_0x2e26be['zOhwV'](_0x2f9c69,_0x2e26be['qCKAY'](Math['sin'](_0x2e3808[_0x55c56c]),_0xd93493)*_0x4f591f);if(_0x2e26be['gAsuA'](_0x55c56c,0x0))_0x494a1c['moveTo'](_0x8964df,_0x3bb0f9);else _0x494a1c['lineTo'](_0x8964df,_0x3bb0f9);}_0x494a1c['closePath'](),_0x494a1c[_0xb75c7e(0x15a)]='#E8E6E3',_0x494a1c[_0xb75c7e(0x12e)]=0x1,_0x494a1c['stroke']();});for(var _0x5321ff=0x0;_0x5321ff<0x6;_0x5321ff++){var _0x1edeb4=_0x504516(0x1aa)[_0x504516(0x283)]('|'),_0x1f524f=0x0;while(!![]){switch(_0x1edeb4[_0x1f524f++]){case'0':_0x494a1c[_0x504516(0x1a2)]();continue;case'1':_0x494a1c['stroke']();continue;case'2':_0x494a1c['moveTo'](_0x3ff9b7,_0x2f9c69);continue;case'3':_0x494a1c['strokeStyle']=_0x2e26be['bAvNI'];continue;case'4':_0x494a1c['lineTo'](_0x3ff9b7+Math[_0x504516(0x1ae)](_0x2e3808[_0x5321ff])*_0xd93493,_0x2f9c69+_0x2e26be[_0x504516(0x163)](Math[_0x504516(0x246)](_0x2e3808[_0x5321ff]),_0xd93493));continue;case'5':_0x494a1c[_0x504516(0x12e)]=0x1;continue;}break;}}_0x494a1c[_0x504516(0x1a2)]();for(var _0x5321ff=0x0;_0x2e26be[_0x504516(0x126)](_0x5321ff,0x6);_0x5321ff++){var _0x1520d1=_0x2e26be[_0x504516(0x1ee)](riasec[_0x5c52c7[_0x5321ff]],_0x2eae8c),_0x4dc928=_0x2e26be[_0x504516(0x21c)](_0x3ff9b7,_0x2e26be['qCKAY'](Math[_0x504516(0x1ae)](_0x2e3808[_0x5321ff]),_0xd93493)*_0x1520d1),_0x5d07f9=_0x2e26be['zOhwV'](_0x2f9c69,_0x2e26be[_0x504516(0x26d)](_0x2e26be['vTewF'](Math['sin'](_0x2e3808[_0x5321ff]),_0xd93493),_0x1520d1));if(_0x2e26be[_0x504516(0x1cd)](_0x5321ff,0x0))_0x494a1c['moveTo'](_0x4dc928,_0x5d07f9);else _0x494a1c[_0x504516(0x220)](_0x4dc928,_0x5d07f9);}_0x494a1c['closePath'](),_0x494a1c[_0x504516(0x2aa)]=_0x504516(0x282),_0x494a1c[_0x504516(0x1ac)](),_0x494a1c['strokeStyle']=_0x504516(0x270),_0x494a1c[_0x504516(0x12e)]=2.5,_0x494a1c['stroke']();for(var _0x5321ff=0x0;_0x2e26be['fKVKR'](_0x5321ff,0x6);_0x5321ff++){var _0x272265=_0x2e26be['NxfpG'][_0x504516(0x283)]('|'),_0x477559=0x0;while(!![]){switch(_0x272265[_0x477559++]){case'0':_0x494a1c[_0x504516(0x1a2)]();continue;case'1':_0x494a1c[_0x504516(0x268)](_0x3d0fa8[_0x5321ff],_0x8fac5f,_0x2c9fc4);continue;case'2':var _0x4dc928=_0x2e26be[_0x504516(0x1de)](_0x3ff9b7,Math[_0x504516(0x1ae)](_0x2e3808[_0x5321ff])*_0xd93493*_0x1520d1);continue;case'3':_0x494a1c[_0x504516(0x152)]=_0x2e26be['RVuJo'];continue;case'4':_0x494a1c['arc'](_0x4dc928,_0x5d07f9,0x4,0x0,Math['PI']*0x2);continue;case'5':var _0x5d07f9=_0x2f9c69+Math['sin'](_0x2e3808[_0x5321ff])*_0xd93493*_0x1520d1;continue;case'6':_0x494a1c['fillStyle']=riasecColors[_0x5c52c7[_0x5321ff]];continue;case'7':_0x494a1c['textAlign']=_0x2e26be[_0x504516(0x172)];continue;case'8':var _0x2c9fc4=_0x2e26be['WvFPL'](_0x2f9c69,Math['sin'](_0x2e3808[_0x5321ff])*(_0xd93493+0x16));continue;case'9':_0x494a1c['fill']();continue;case'10':_0x494a1c[_0x504516(0x2aa)]=riasecColors[_0x5c52c7[_0x5321ff]];continue;case'11':_0x494a1c['textBaseline']=_0x2e26be['ghfdd'];continue;case'12':var _0x1520d1=riasec[_0x5c52c7[_0x5321ff]]/_0x2eae8c;continue;case'13':var _0x8fac5f=_0x2e26be['zdNZk'](_0x3ff9b7,_0x2e26be['UhjeP'](Math['cos'](_0x2e3808[_0x5321ff]),_0xd93493+0x16));continue;}break;}}var _0x4a6333=Object[_0x504516(0x1bc)](riasec)[_0x504516(0x1b1)](function(_0x3c8ac3,_0x1484de){return _0x1484de[0x1]-_0x3c8ac3[0x1];}),_0x3ecf89=_0x4a6333[_0x504516(0x16e)](0x0,0x3),_0xb84f25=document['getElementById'](_0x2e26be['qBDnr']);_0xb84f25['innerHTML']='',_0x3ecf89['forEach'](function(_0xaeebe4){var _0x5b7d07=_0x504516,_0x1675bf=_0xaeebe4[0x0],_0x29551d=_0xaeebe4[0x1];_0xb84f25[_0x5b7d07(0x173)]+=_0x2e26be['zOhwV'](_0x2e26be['QtwdP'](_0x2e26be[_0x5b7d07(0x27b)](_0x5b7d07(0x204)+riasecColors[_0x1675bf]+_0x2e26be['zXIgr'],riasecColors[_0x1675bf])+_0x2e26be['TyPFl'],_0x1675bf),_0x5b7d07(0x27c))+_0x29551d+_0x5b7d07(0x193);});var _0x50ae12=document[_0x504516(0x2a3)](_0x2e26be['YUoiq']),_0x56aa91=_0x4a6333[0x0][0x0],_0x45e18e=_0x4a6333[0x1][0x0];_0x50ae12[_0x504516(0x173)]=_0x2e26be[_0x504516(0x18f)](_0x2e26be['edlsG']('<strong>Votre\x20profil\x20dominant\x20:\x20',_0x56aa91)+_0x45e18e+_0x2e26be[_0x504516(0x291)]+riasecDesc[_0x56aa91]+_0x2e26be['ZpeTO'],riasecDesc[_0x45e18e]);}function exportPDF(){var _0xa3d699=a0_0x5813c3,_0x46061c={'RYJeE':'helvetica','jqDMu':_0xa3d699(0x28d),'yykLr':function(_0x132234){return _0x132234();},'idtYS':function(_0x22de8e,_0x260e3b){return _0x22de8e+_0x260e3b;},'awdVa':function(_0x55e28e,_0x3d1718){return _0x55e28e+_0x3d1718;},'ZBPxI':'Profil\x20RIASEC','disgo':'CADP\x20—\x20Bilan\x20d\x27orientation','jxaiB':_0xa3d699(0x27c),'sWHqz':_0xa3d699(0x1c5),'Ugqnv':_0xa3d699(0x18b),'AqteN':function(_0x21cd4e,_0x2dba95){return _0x21cd4e+_0x2dba95;},'rmQVU':function(_0x27c227,_0x46512c){return _0x27c227*_0x46512c;},'gjsjg':'Formations\x20recommandees','IRskm':_0xa3d699(0x294),'opfuX':'4|3|5|6|0|2|1','AJLHw':function(_0x2fc4e3,_0x6b15b3){return _0x2fc4e3+_0x6b15b3;},'pHkGW':'Email\x20:\x20','SyriW':_0xa3d699(0x276),'EhPgj':_0xa3d699(0x1a9)},_0x43c854=_0xa3d699(0x248)['split']('|'),_0x4641f7=0x0;while(!![]){switch(_0x43c854[_0x4641f7++]){case'0':_0x37649b['setFont'](_0x46061c['RYJeE'],_0x46061c['jqDMu']);continue;case'1':_0x37649b[_0xa3d699(0x28c)](0x14,0x1e,0x3c);continue;case'2':_0x2fd22f['forEach'](function(_0x3a62e6){var _0x244c96=_0xa3d699;_0x37649b[_0x244c96(0x177)](_0x2b90bf['axUBG'](_0x3a62e6[0x0],_0x2b90bf['BEwnB'])+_0x3a62e6[0x1]+_0x2b90bf['nrHEf'],_0x1671c3,_0x222b36),_0x222b36+=0x5;});continue;case'3':_0x37649b[_0xa3d699(0x232)](0x7);continue;case'4':var _0x37649b=new _0x355c45();continue;case'5':_0x37649b[_0xa3d699(0x189)](_0x349a2b);continue;case'6':var _0x35f3d8=Object[_0xa3d699(0x1bc)](formations)['sort'](function(_0x196eef,_0x2cd309){return _0x2b90bf['wuCxT'](_0x2cd309[0x1]['p'],_0x196eef[0x1]['p']);})[_0xa3d699(0x18d)](function(_0x1da8b6){return _0x1da8b6[0x1]['p']>0x0;})['slice'](0x0,0x3);continue;case'7':var _0x2fd22f=Object[_0xa3d699(0x1bc)](riasec)[_0xa3d699(0x1b1)](function(_0xdbfeaf,_0x280f62){return _0x280f62[0x1]-_0xdbfeaf[0x1];});continue;case'8':var _0x58d71c=_0x46061c['yykLr'](getFormData);continue;case'9':var _0x349a2b=_0x58d71c['prenom']?_0x46061c['idtYS'](_0x46061c[_0xa3d699(0x223)](_0xa3d699(0x196),_0x58d71c['prenom'])+'_',_0x58d71c['nom'])+_0xa3d699(0x207):'Bilan_orientation_CADP.pdf';continue;case'10':_0x37649b[_0xa3d699(0x177)](_0x46061c[_0xa3d699(0x25f)],_0x1671c3,_0x222b36);continue;case'11':var _0x11e93e={};_0x11e93e[_0xa3d699(0x20f)]=_0xa3d699(0x294),_0x37649b[_0xa3d699(0x177)](_0x46061c['disgo'],_0x4d08c2/0x2,_0x222b36,_0x11e93e);continue;case'12':var _0x2b90bf={'axUBG':function(_0xd9bce6,_0x25dcce){return _0xd9bce6+_0x25dcce;},'BEwnB':_0x46061c[_0xa3d699(0x20b)],'nrHEf':_0x46061c['sWHqz'],'wuCxT':function(_0x5533c1,_0x2524c4){return _0x5533c1-_0x2524c4;},'oIplm':_0x46061c[_0xa3d699(0x169)],'smypb':function(_0x44fc0e,_0x583f46){return _0x44fc0e===_0x583f46;},'CbSjR':_0x46061c[_0xa3d699(0x219)],'rmJKR':function(_0x40a820,_0x2b1581){return _0x46061c['AqteN'](_0x40a820,_0x2b1581);},'VNxZZ':_0xa3d699(0x141),'SoipY':function(_0x46d1f6,_0x2af5ed){return _0x46061c['rmQVU'](_0x46d1f6,_0x2af5ed);}};continue;case'13':var {jsPDF:_0x355c45}=window[_0xa3d699(0x257)];continue;case'14':_0x37649b[_0xa3d699(0x232)](0x9);continue;case'15':_0x222b36+=0xc;continue;case'16':_0x35f3d8[_0xa3d699(0x129)](function(_0x4b5cfa,_0xe2d2a7){var _0x79c487=_0xa3d699,_0x5c1908=_0x4b5cfa[0x1];_0x37649b['setFont'](_0x2b90bf[_0x79c487(0x274)],'bold'),_0x37649b['setTextColor'](_0x2b90bf['smypb'](_0xe2d2a7,0x0)?[0x1b,0x6b,0x3a]:[0x64,0x64,0x64]),_0x37649b['text'](_0xe2d2a7+0x1+'.\x20'+_0x5c1908[_0x79c487(0x1a8)]+_0x79c487(0x22c)+_0x5c1908['full'],_0x1671c3,_0x222b36),_0x222b36+=0x5,_0x37649b[_0x79c487(0x1bb)]('helvetica',_0x2b90bf['CbSjR']),_0x37649b[_0x79c487(0x28c)](0x64,0x64,0x64),_0x37649b['text'](_0x2b90bf['rmJKR'](_0x2b90bf['VNxZZ']+_0x5c1908[_0x79c487(0x263)]+'\x20|\x20'+_0x5c1908['duree'],_0x79c487(0x1fc))+_0x5c1908['rythme'],_0x1671c3,_0x222b36),_0x222b36+=0x4,_0x37649b['text'](_0x2b90bf[_0x79c487(0x1e0)]+_0x5c1908[_0x79c487(0x1a4)],_0x1671c3,_0x222b36,{'maxWidth':_0x4d08c2-_0x2b90bf['SoipY'](0x2,_0x1671c3)}),_0x222b36+=0xa;});continue;case'17':_0x37649b[_0xa3d699(0x232)](0xb);continue;case'18':_0x37649b['setFont'](_0x46061c[_0xa3d699(0x169)],_0x46061c['jqDMu']);continue;case'19':_0x37649b[_0xa3d699(0x28c)](0x14,0x1e,0x3c);continue;case'20':_0x37649b['setFontSize'](0xb);continue;case'21':_0x37649b['setFontSize'](0xe);continue;case'22':_0x37649b[_0xa3d699(0x28c)](0x14,0x1e,0x3c);continue;case'23':var _0x222b36=0x14,_0x4d08c2=_0x37649b[_0xa3d699(0x1c9)][_0xa3d699(0x27e)][_0xa3d699(0x21b)],_0x1671c3=0x14;continue;case'24':_0x37649b['text'](_0x46061c[_0xa3d699(0x280)],_0x1671c3,_0x222b36);continue;case'25':_0x37649b[_0xa3d699(0x232)](0x9);continue;case'26':_0x37649b[_0xa3d699(0x28c)](0x96,0x96,0x96);continue;case'27':var _0xe0d744={};_0xe0d744['align']=_0x46061c['IRskm'],_0x37649b['text']('CADP\x20—\x20Campus\x20Alternance\x20Drôme\x20Provence\x20—\x202\x20bd\x20Frederic\x20Mistral,\x2026700\x20Pierrelatte\x20—\x20(c)\x202026',_0x4d08c2/0x2,_0x37649b[_0xa3d699(0x1c9)]['pageSize']['height']-0xa,_0xe0d744);continue;case'28':_0x222b36+=0x8;continue;case'29':_0x222b36+=0x7;continue;case'30':if(_0x58d71c['prenom']){var _0x18087b=_0x46061c[_0xa3d699(0x187)][_0xa3d699(0x283)]('|'),_0x16c583=0x0;while(!![]){switch(_0x18087b[_0x16c583++]){case'0':_0x222b36+=0x5;continue;case'1':_0x222b36+=0xa;continue;case'2':if(_0x58d71c[_0xa3d699(0x222)])_0x37649b[_0xa3d699(0x177)](_0x46061c[_0xa3d699(0x205)](_0x46061c[_0xa3d699(0x1be)]+_0x58d71c[_0xa3d699(0x222)]+_0x46061c[_0xa3d699(0x15e)],_0x58d71c[_0xa3d699(0x1c2)]||'-'),_0x1671c3,_0x222b36);continue;case'3':_0x37649b[_0xa3d699(0x1bb)](_0x46061c[_0xa3d699(0x169)],'normal');continue;case'4':_0x37649b['setFontSize'](0x9);continue;case'5':_0x37649b[_0xa3d699(0x28c)](0x32,0x32,0x32);continue;case'6':_0x37649b[_0xa3d699(0x177)](_0x46061c[_0xa3d699(0x205)](_0x46061c['EhPgj'],_0x58d71c[_0xa3d699(0x16f)])+'\x20'+_0x58d71c['nom'],_0x1671c3,_0x222b36);continue;}break;}}continue;case'31':_0x37649b['setFont'](_0x46061c[_0xa3d699(0x169)],'normal');continue;case'32':_0x37649b['setFont'](_0x46061c['RYJeE'],_0x46061c[_0xa3d699(0x1ca)]);continue;case'33':_0x222b36+=0x5;continue;}break;}}function getFormData(){var _0x578520=a0_0x5813c3,_0x4342bc={};_0x4342bc[_0x578520(0x1fd)]='telephone',_0x4342bc[_0x578520(0x12f)]='dateNaissance';var _0x2467ef=_0x4342bc;return{'prenom':(document[_0x578520(0x2a3)](_0x578520(0x16f))?.['value']||'')['trim'](),'nom':(document['getElementById']('nom')?.['value']||'')[_0x578520(0x184)](),'email':(document['getElementById']('email')?.[_0x578520(0x2ad)]||'')[_0x578520(0x184)](),'telephone':(document['getElementById'](_0x2467ef[_0x578520(0x1fd)])?.[_0x578520(0x2ad)]||'')['trim'](),'ville':(document[_0x578520(0x2a3)]('ville')?.[_0x578520(0x2ad)]||'')[_0x578520(0x184)](),'dateNaissance':document['getElementById'](_0x2467ef[_0x578520(0x12f)])?.[_0x578520(0x2ad)]||'','commentaire':(document['getElementById']('commentaire')?.[_0x578520(0x2ad)]||'')['trim']()};}function sendData(){var _0x1379a9=a0_0x5813c3,_0xc4d743={'PlyuD':_0x1379a9(0x224),'nCdHb':function(_0x47b1c3,_0x36bba4){return _0x47b1c3-_0x36bba4;},'fleIa':function(_0x456f63,_0x14b3cc){return _0x456f63+_0x14b3cc;},'qayky':'<div\x20style=\x22text-align:center;padding:40px\x2020px;\x22>','DjQvb':'<p\x20style=\x22font-size:0.85em;color:#8A8680;\x22>Campus\x20Alternance\x20Drôme\x20Provence<br>04\x2075\x2000\x2034\x2056\x20—\x20contact@cadp.pro</p>','eIBWI':'Merci\x20de\x20remplir\x20au\x20minimum\x20:\x20prenom,\x20nom,\x20email\x20et\x20telephone.','rPBps':function(_0x5ba33d,_0x19c132){return _0x5ba33d===_0x19c132;},'dWBEI':function(_0x97ec75,_0x2406ef){return _0x97ec75+_0x2406ef;},'HHNHT':function(_0x40a0e7,_0x44edee){return _0x40a0e7+_0x44edee;},'SoJlt':function(_0x1f9b62,_0x45e5b6){return _0x1f9b62+_0x45e5b6;},'VTjSi':function(_0x45a8cf,_0x220d46){return _0x45a8cf+_0x220d46;},'wNFQp':function(_0x212d70,_0x35ac2e){return _0x212d70+_0x35ac2e;},'uJCBU':_0x1379a9(0x1dd),'GUTHx':'\x0aEMAIL\x20:\x20','LPTdQ':'\x0aTEL\x20:\x20','mshiF':_0x1379a9(0x1f9),'ZAeSJ':_0x1379a9(0x1cc),'kurQr':'mailto:contact@cadp.pro?subject=','SvcPD':'&body=','NWrHz':'autre','hZrEv':_0x1379a9(0x272),'rJNBJ':function(_0x1c01db,_0x15b4d8){return _0x1c01db+_0x15b4d8;},'uAtcz':function(_0x2b9629,_0x466122){return _0x2b9629+_0x466122;},'Lbemp':function(_0x577990,_0x5c38ff,_0x46e194){return _0x577990(_0x5c38ff,_0x46e194);},'iWgyL':_0x1379a9(0x29e),'UHFpe':'input[name=\x22situation\x22]:checked'},_0x5069dd=_0xc4d743[_0x1379a9(0x1af)][_0x1379a9(0x283)]('|'),_0x420fab=0x0;while(!![]){switch(_0x5069dd[_0x420fab++]){case'0':var _0x1be2d1={'SEWHC':function(_0x4b947f,_0x3c4232){var _0x370ae7=_0x1379a9;return _0xc4d743[_0x370ae7(0x251)](_0x4b947f,_0x3c4232);},'PanLc':function(_0x43f47a,_0xaba561){return _0x43f47a+_0xaba561;},'DzRth':'contactSection','cCOxE':function(_0x32ef98,_0x5a118b){return _0xc4d743['fleIa'](_0x32ef98,_0x5a118b);},'WbbNf':_0xc4d743['qayky'],'RIDCR':_0x1379a9(0x28f),'HdDOD':_0xc4d743['DjQvb'],'mUSbj':function(_0x596d56,_0x1af96c,_0x29a2d5){return _0x596d56(_0x1af96c,_0x29a2d5);}};continue;case'1':if(!_0x55bef6[_0x1379a9(0x16f)]||!_0x55bef6['nom']||!_0x55bef6['email']||!_0x55bef6[_0x1379a9(0x1c2)]){alert(_0xc4d743[_0x1379a9(0x178)]);return;}continue;case'2':if(_0xc4d743['rPBps'](SCRIPT_URL,_0x1379a9(0x200))){var _0x540cc1=_0x1379a9(0x1fb)+_0x55bef6['prenom']+'\x20'+_0x55bef6['nom'],_0x173756=_0xc4d743[_0x1379a9(0x1e6)](_0xc4d743['HHNHT'](_0xc4d743[_0x1379a9(0x199)](_0xc4d743['HHNHT'](_0xc4d743[_0x1379a9(0x19a)](_0xc4d743[_0x1379a9(0x247)](_0xc4d743[_0x1379a9(0x19a)](_0xc4d743['fleIa'](_0xc4d743['wNFQp'](_0xc4d743[_0x1379a9(0x255)]+_0x55bef6['prenom'],'\x20')+_0x55bef6[_0x1379a9(0x15f)],_0xc4d743[_0x1379a9(0x13f)])+_0x55bef6[_0x1379a9(0x222)]+_0xc4d743['LPTdQ'],_0x55bef6[_0x1379a9(0x1c2)]),_0x1379a9(0x1a6)),_0x302e3a['profilRIASEC'])+_0x1379a9(0x1e3),_0x302e3a[_0x1379a9(0x155)]),_0xc4d743[_0x1379a9(0x227)])+_0x302e3a[_0x1379a9(0x262)],_0x302e3a[_0x1379a9(0x1a7)]?_0xc4d743['VTjSi'](_0x1379a9(0x22a),_0x302e3a['formation3']):''),_0xc4d743['ZAeSJ']);window['location'][_0x1379a9(0x1c6)]=_0xc4d743['dWBEI'](_0xc4d743['SoJlt'](_0xc4d743[_0x1379a9(0x25d)]+encodeURIComponent(_0x540cc1),_0xc4d743[_0x1379a9(0x1fe)]),encodeURIComponent(_0x173756));return;}continue;case'3':var _0x4705a4=document[_0x1379a9(0x2a5)](_0x1379a9(0x1d9));continue;case'4':_0x4705a4['disabled']=!![];continue;case'5':var _0x302e3a={'prenom':_0x55bef6['prenom'],'nom':_0x55bef6[_0x1379a9(0x15f)],'email':_0x55bef6[_0x1379a9(0x222)],'telephone':_0x55bef6[_0x1379a9(0x1c2)],'ville':_0x55bef6['ville'],'dateNaissance':_0x55bef6[_0x1379a9(0x15b)],'niveau':_0x60f457?_0x60f457[_0x1379a9(0x2ad)]:'','situation':_0x24fbdf?_0x24fbdf['value']===_0xc4d743[_0x1379a9(0x230)]?document['getElementById'](_0xc4d743['hZrEv'])?.['value']||_0x1379a9(0x138):_0x24fbdf[_0x1379a9(0x2ad)]:'','profilRIASEC':_0xc4d743[_0x1379a9(0x199)](_0xc4d743['VTjSi'](_0x3723d9[0x0][0x0],_0x3723d9[0x1][0x0]),'\x20(')+_0x3723d9['map'](function(_0x27397a){var _0x4273b3=_0x1379a9;return _0x1be2d1[_0x4273b3(0x253)](_0x27397a[0x0],':')+_0x27397a[0x1];})['join'](',\x20')+')','formation1':_0x309a2e[0x0]?_0xc4d743[_0x1379a9(0x1e8)](_0xc4d743['VTjSi'](_0x309a2e[0x0][0x1][_0x1379a9(0x1a8)],'\x20—\x20'),_0x309a2e[0x0][0x1]['full']):'','formation2':_0x309a2e[0x1]?_0xc4d743['uAtcz'](_0x309a2e[0x1][0x1][_0x1379a9(0x1a8)],'\x20—\x20')+_0x309a2e[0x1][0x1]['full']:'','formation3':_0x309a2e[0x2]?_0xc4d743['SoJlt'](_0x309a2e[0x2][0x1]['name']+_0x1379a9(0x22c),_0x309a2e[0x2][0x1][_0x1379a9(0x12d)]):'','commentaire':_0x55bef6['commentaire'],'type':'candidat'};continue;case'6':var _0x3e8897={};_0x3e8897[_0x1379a9(0x17f)]='application/json',_0xc4d743[_0x1379a9(0x186)](fetch,SCRIPT_URL,{'method':_0x1379a9(0x165),'mode':_0xc4d743['iWgyL'],'headers':_0x3e8897,'body':JSON[_0x1379a9(0x1f5)](_0x302e3a)})[_0x1379a9(0x139)](function(){var _0x2e878e=_0x1379a9;document[_0x2e878e(0x2a3)](_0x1be2d1['DzRth'])['innerHTML']=_0x1be2d1[_0x2e878e(0x253)](_0x1be2d1[_0x2e878e(0x140)](_0x1be2d1['WbbNf']+'<div\x20style=\x22width:60px;height:60px;border-radius:50%;background:#E8F5E9;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;\x22><svg\x20width=\x2228\x22\x20height=\x2228\x22\x20fill=\x22none\x22\x20stroke=\x22#1B6B3A\x22\x20stroke-width=\x222.5\x22\x20viewBox=\x220\x200\x2024\x2024\x22><path\x20stroke-linecap=\x22round\x22\x20stroke-linejoin=\x22round\x22\x20d=\x22M5\x2013l4\x204L19\x207\x22/></svg></div>','<h2\x20style=\x22font-family:DM\x20Serif\x20Display,serif;color:#141E3C;margin-bottom:12px;\x22>Demande\x20bien\x20recue\x20!</h2>')+_0x1be2d1['RIDCR']+_0x302e3a[_0x2e878e(0x16f)]+_0x2e878e(0x1a0),_0x1be2d1['HdDOD'])+_0x2e878e(0x1db);})['catch'](function(){var _0x2133a4=_0x1379a9;_0x4705a4['textContent']=_0x2133a4(0x17b),_0x4705a4[_0x2133a4(0x149)]=![],_0x1be2d1[_0x2133a4(0x137)](setTimeout,function(){var _0x46be7a=_0x2133a4;_0x4705a4[_0x46be7a(0x27f)]=_0x5f2976,_0x4705a4[_0x46be7a(0x149)]=![];},0xbb8);});continue;case'7':var _0x60f457=document[_0x1379a9(0x2a5)]('input[name=\x22niveau\x22]:checked');continue;case'8':var _0x309a2e=Object[_0x1379a9(0x1bc)](formations)[_0x1379a9(0x1b1)](function(_0x5579c1,_0x353022){var _0x3a9c41=_0x1379a9;return _0x1be2d1[_0x3a9c41(0x167)](_0x353022[0x1]['p'],_0x5579c1[0x1]['p']);})[_0x1379a9(0x18d)](function(_0x3819b6){return _0x3819b6[0x1]['p']>0x0;})['slice'](0x0,0x3);continue;case'9':var _0x5f2976=_0x4705a4[_0x1379a9(0x27f)];continue;case'10':var _0x24fbdf=document['querySelector'](_0xc4d743['UHFpe']);continue;case'11':var _0x3723d9=Object['entries'](riasec)['sort'](function(_0x179589,_0x545774){return _0x545774[0x1]-_0x179589[0x1];});continue;case'12':var _0x55bef6=getFormData();continue;case'13':_0x4705a4[_0x1379a9(0x27f)]='Envoi\x20en\x20cours...';continue;}break;}}function restart(){var _0xafecf6=a0_0x5813c3,_0x13e68f={'KPmtm':_0xafecf6(0x22f),'DTJYZ':'selected','GomVi':_0xafecf6(0x1eb),'AsTaM':'contactSection','pfsdB':function(_0x4327fa){return _0x4327fa();},'jVEao':_0xafecf6(0x29f),'UqGfa':_0xafecf6(0x278),'Csyir':'results','QDrPz':'active'},_0x37baf2=_0xafecf6(0x18e)['split']('|'),_0xc45f63=0x0;while(!![]){switch(_0x37baf2[_0xc45f63++]){case'0':document['querySelectorAll']('input[type=\x22radio\x22],input[type=\x22checkbox\x22]')['forEach'](function(_0x4656a4){var _0x20abef=_0xafecf6;_0x4656a4['checked']=![];var _0x2ee1be=_0x4656a4[_0x20abef(0x217)](_0x7f16da['rEjov']);if(_0x2ee1be)_0x2ee1be['classList'][_0x20abef(0x1b5)](_0x7f16da['Rjxam']);});continue;case'1':document['getElementById'](_0xafecf6(0x2a7))['classList'][_0xafecf6(0x188)]('active');continue;case'2':Object['keys'](riasec)['forEach'](function(_0x17b159){riasec[_0x17b159]=0x0;});continue;case'3':document[_0xafecf6(0x254)](_0xafecf6(0x2b2))[_0xafecf6(0x129)](function(_0x426a9d){var _0x5f5b25=_0xafecf6;_0x426a9d[_0x5f5b25(0x1bd)]['remove'](_0x7f16da[_0x5f5b25(0x1e4)]);});continue;case'4':var _0x495dc1={};_0x495dc1['rEjov']=_0x13e68f[_0xafecf6(0x1ed)],_0x495dc1[_0xafecf6(0x1e2)]=_0x13e68f[_0xafecf6(0x24c)],_0x495dc1['QUhup']=_0x13e68f['GomVi'];var _0x7f16da=_0x495dc1;continue;case'5':document['getElementById'](_0x13e68f[_0xafecf6(0x1cf)])[_0xafecf6(0x1bd)]['remove']('active');continue;case'6':document['querySelectorAll'](_0xafecf6(0x288))['forEach'](function(_0x4bb3de){_0x4bb3de['selectedIndex']=0x1;});continue;case'7':_0x13e68f['pfsdB'](updateUI);continue;case'8':Object[_0xafecf6(0x1a5)](formations)['forEach'](function(_0x36458a){formations[_0x36458a]['p']=0x0;});continue;case'9':window[_0xafecf6(0x28e)](0x0,0x0);continue;case'10':document['querySelectorAll'](_0x13e68f['jVEao'])['forEach'](function(_0x398b31){_0x398b31['value']='';});continue;case'11':document['querySelectorAll'](_0x13e68f['UqGfa'])['forEach'](function(_0x268c56){var _0x4854c8=_0xafecf6;delete _0x268c56[_0x4854c8(0x1cb)]['score'];});continue;case'12':cur=0x1;continue;case'13':document[_0xafecf6(0x2a3)](_0x13e68f[_0xafecf6(0x1c3)])[_0xafecf6(0x1bd)]['remove'](_0x13e68f[_0xafecf6(0x265)]);continue;}break;}}window['location'][a0_0x5813c3(0x19b)]['indexOf'](a0_0x5813c3(0x281))!==-0x1&&(document['querySelector']('.container')[a0_0x5813c3(0x173)]=a0_0x5813c3(0x1a3)+a0_0x5813c3(0x244)+'<h1\x20style=\x22font-family:DM\x20Serif\x20Display,serif;color:#141E3C;font-size:1.6em;margin-bottom:8px;\x22>Configuration\x20—\x20Questionnaire\x20Candidats</h1>'+'<p\x20style=\x22color:#8A8680;font-size:0.9em;\x22>Page\x20visible\x20uniquement\x20via\x20?config</p></div>'+a0_0x5813c3(0x154)+a0_0x5813c3(0x201)+'<input\x20id=\x22configUrl\x22\x20type=\x22text\x22\x20placeholder=\x22https://script.google.com/macros/s/AKfycb.../exec\x22\x20style=\x22width:100%;padding:12px;border:2px\x20solid\x20#E8E6E3;border-radius:8px;font-size:0.9em;font-family:inherit;margin-bottom:8px;\x22>'+a0_0x5813c3(0x20e)+'<div\x20style=\x22background:#E8F5E9;border:2px\x20solid\x20#C8E6C9;border-radius:10px;padding:24px;margin-bottom:24px;\x22>'+a0_0x5813c3(0x14d)+'<div\x20style=\x22text-align:center;\x22><a\x20href=\x22?\x22\x20style=\x22color:#C9A84C;font-size:0.85em;\x22>Voir\x20le\x20questionnaire</a></div></div>');function genConfig(){var _0x3804cb=a0_0x5813c3,_0x39d8a3={};_0x39d8a3['ZKaun']=_0x3804cb(0x181),_0x39d8a3[_0x3804cb(0x1d1)]=_0x3804cb(0x1b8),_0x39d8a3[_0x3804cb(0x28a)]=_0x3804cb(0x162),_0x39d8a3[_0x3804cb(0x17d)]='https://script.google.com/',_0x39d8a3['NGmSQ']='L\x27URL\x20doit\x20commencer\x20par\x20https://script.google.com/',_0x39d8a3['AIksJ']=_0x3804cb(0x133),_0x39d8a3[_0x3804cb(0x1c7)]='#A63D2F';var _0x507fad=_0x39d8a3,_0x5710ce=_0x3804cb(0x2b4)[_0x3804cb(0x283)]('|'),_0x57dced=0x0;while(!![]){switch(_0x5710ce[_0x57dced++]){case'0':var _0x1991e0='<!DOCTYPE\x20html>\x0a'+document[_0x3804cb(0x25b)][_0x3804cb(0x25c)];continue;case'1':_0x356581['href']=URL[_0x3804cb(0x299)](_0x1bdf22);continue;case'2':var _0x5707f3={};_0x5707f3[_0x3804cb(0x2a6)]=_0x3804cb(0x273);var _0x1bdf22=new Blob([_0x1991e0],_0x5707f3);continue;case'3':document['getElementById'](_0x507fad[_0x3804cb(0x150)])['textContent']='Fichier\x20telecharge\x20!';continue;case'4':var _0x3c053f=document[_0x3804cb(0x2a3)](_0x507fad[_0x3804cb(0x1d1)])[_0x3804cb(0x2ad)]['trim']();continue;case'5':_0x356581[_0x3804cb(0x29d)]();continue;case'6':_0x1991e0=_0x1991e0[_0x3804cb(0x24b)]('const\x20SCRIPT_URL\x20=\x20\x27PAS_ENCORE_CONFIGURE\x27',_0x507fad['lbsCU']+_0x3c053f+'\x27');continue;case'7':var _0x356581=document[_0x3804cb(0x2b0)]('a');continue;case'8':if(!_0x3c053f||!_0x3c053f[_0x3804cb(0x209)](_0x507fad['EtzfJ'])){document['getElementById'](_0x3804cb(0x133))['textContent']=_0x507fad['NGmSQ'],document['getElementById'](_0x507fad['AIksJ'])[_0x3804cb(0x1d8)]['color']=_0x507fad['LXlfr'];return;}continue;case'9':_0x356581['download']=_0x3804cb(0x175);continue;case'10':document[_0x3804cb(0x2a3)](_0x3804cb(0x181))[_0x3804cb(0x1d8)]['background']=_0x3804cb(0x270);continue;}break;}}updateUI();</script>
 </body>
 </html>
